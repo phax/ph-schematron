@@ -83,6 +83,7 @@ import com.helger.xml.transform.TransformSourceFactory;
 import net.sf.saxon.dom.NodeOverNodeInfo;
 import net.sf.saxon.lib.ErrorReporterToListener;
 import net.sf.saxon.lib.ResourceResolverWrappingURIResolver;
+import net.sf.saxon.om.NodeInfo;
 import net.sf.saxon.s9api.DOMDestination;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.XdmNode;
@@ -465,12 +466,27 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
         aTransformer.setResourceResolver (new ResourceResolverWrappingURIResolver (m_aURIResolver));
       if (m_aErrorListener != null)
         aTransformer.setErrorListener (m_aErrorListener);
-      if (aXMLNode instanceof final NodeOverNodeInfo aSaxonFacade &&
-          aSaxonFacade.getUnderlyingNodeInfo ().getConfiguration () == aExecutable.getProcessor ()
-                                                                                .getUnderlyingConfiguration ())
+      final Processor aExecProcessor = aExecutable.getProcessor ();
+      NodeInfo aNativeTree = null;
+      if (aXMLNode instanceof final NodeOverNodeInfo aSaxonFacade)
       {
         // Native Saxon tree created by getAsNode - use it directly instead of copying it
-        final XdmNode aXdmNode = new XdmNode (aSaxonFacade.getUnderlyingNodeInfo ());
+        if (aSaxonFacade.getUnderlyingNodeInfo ().getConfiguration () == aExecProcessor.getUnderlyingConfiguration ())
+          aNativeTree = aSaxonFacade.getUnderlyingNodeInfo ();
+      }
+      else
+        if (aXMLNode instanceof Document)
+        {
+          // A DOM document is copied into a native Saxon tree once, so that the XSLT does not
+          // navigate the DOM
+          final Document aFacade = SaxonTinyTreeHelper.buildDocumentFacade (aExecProcessor,
+                                                                            new DOMSource (aXMLNode, sBaseURI));
+          aNativeTree = ((NodeOverNodeInfo) aFacade).getUnderlyingNodeInfo ();
+        }
+
+      if (aNativeTree != null)
+      {
+        final XdmNode aXdmNode = new XdmNode (aNativeTree);
         aTransformer.setGlobalContextItem (aXdmNode);
         aTransformer.applyTemplates (aXdmNode, aDestination);
       }

@@ -24,6 +24,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 import javax.xml.transform.Source;
+import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamSource;
 
 import org.jspecify.annotations.NonNull;
@@ -77,6 +78,7 @@ import com.helger.telemetry.Telemetry;
 import com.helger.xml.serialize.write.XMLWriterSettings;
 import com.helger.xml.transform.TransformSourceFactory;
 
+import net.sf.saxon.dom.NodeOverNodeInfo;
 import net.sf.saxon.s9api.DocumentBuilder;
 import net.sf.saxon.s9api.SaxonApiException;
 
@@ -510,6 +512,37 @@ public class SchematronResourcePureXPath extends AbstractSchematronResource
     }
   }
 
+  /**
+   * @param aXMLNode
+   *        The node passed for validation. May not be <code>null</code>.
+   * @param sBaseURI
+   *        The base URI of the node. May be <code>null</code>.
+   * @return The node to be validated. Either the passed node or a DOM facade over a Saxon tree copy
+   *         of it, if it is a DOM document and no custom validation handler is set. A custom
+   *         validation handler receives the original DOM nodes.
+   * @throws SchematronException
+   *         If the DOM cannot be copied
+   */
+  @NonNull
+  private Node _getNodeToValidate (@NonNull final Node aXMLNode,
+                                   @Nullable final String sBaseURI) throws SchematronException
+  {
+    // Without a custom validation handler no node is exposed, so the copy is always possible
+    if (m_aCustomValidationHandler == null &&
+        aXMLNode instanceof Document &&
+        !(aXMLNode instanceof NodeOverNodeInfo))
+      try
+      {
+        return SaxonTinyTreeHelper.buildDocumentFacade (m_aXPathConfig.getProcessor (),
+                                                        new DOMSource (aXMLNode, sBaseURI));
+      }
+      catch (final SaxonApiException ex)
+      {
+        throw new SchematronException ("Failed to copy the DOM document into a Saxon tree", ex);
+      }
+    return aXMLNode;
+  }
+
   @NonNull
   public EValidity getSchematronValidity (@NonNull final Node aXMLNode,
                                           @Nullable final String sBaseURI) throws SchematronException
@@ -519,7 +552,7 @@ public class SchematronResourcePureXPath extends AbstractSchematronResource
     if (!isValidSchematron ())
       return EValidity.INVALID;
 
-    return getOrCreateBoundSchema ().validatePartially (aXMLNode, sBaseURI);
+    return getOrCreateBoundSchema ().validatePartially (_getNodeToValidate (aXMLNode, sBaseURI), sBaseURI);
   }
 
   /**
@@ -539,6 +572,7 @@ public class SchematronResourcePureXPath extends AbstractSchematronResource
   {
     ValueEnforcer.notNull (aXMLNode, "XMLNode");
 
+    final Node aNodeToValidate = _getNodeToValidate (aXMLNode, sBaseURI);
     final SchematronOutputType aSOT;
     if (isTelemetry ())
     {
@@ -554,7 +588,7 @@ public class SchematronResourcePureXPath extends AbstractSchematronResource
 
         try
         {
-          aSOT = aBound.validateComplete (aXMLNode, sBaseURI);
+          aSOT = aBound.validateComplete (aNodeToValidate, sBaseURI);
           aSpan.setStatusOk ();
         }
         catch (final SchematronException ex)
@@ -566,7 +600,7 @@ public class SchematronResourcePureXPath extends AbstractSchematronResource
     }
     else
     {
-      aSOT = getOrCreateBoundSchema ().validateComplete (aXMLNode, sBaseURI);
+      aSOT = getOrCreateBoundSchema ().validateComplete (aNodeToValidate, sBaseURI);
     }
 
     // Debug print the created SVRL document

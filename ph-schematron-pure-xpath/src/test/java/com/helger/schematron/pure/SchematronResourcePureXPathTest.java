@@ -742,4 +742,51 @@ public final class SchematronResourcePureXPathTest
     }
     assertTrue (SVRLHelper.getAllFailedAssertions (aOT).isEmpty ());
   }
+
+  private static String _getTreeID (@NonNull final SchematronOutputType aSVRL)
+  {
+    assertNotNull (aSVRL);
+    return SVRLHelper.getAllFailedAssertions (aSVRL).getFirstOrNull ().getText ();
+  }
+
+  /**
+   * A DOM document passed as Node is validated on a Saxon tree copy, unless a custom validation
+   * handler needs the original DOM nodes. Saxon generates IDs starting with "w" for nodes of a
+   * wrapped DOM and IDs like "d1e2" for nodes of its native tree.
+   */
+  @Test
+  public void testDomDocumentUsesNativeTree () throws Exception
+  {
+    final String sSchema = "<iso:schema xmlns:iso='http://purl.oclc.org/dsdl/schematron'>\n" +
+                           "  <iso:pattern>\n" +
+                           "    <iso:rule context='/*'>\n" +
+                           "      <iso:assert test='false()'><iso:value-of select='generate-id(.)'/></iso:assert>\n" +
+                           "    </iso:rule>\n" +
+                           "  </iso:pattern>\n" +
+                           "</iso:schema>";
+    final Document aDoc = DOMReader.readXMLDOM ("<root><item/></root>");
+
+    // No custom validation handler - native tree
+    final SchematronResourcePureXPath aSCH = SchematronResourcePureXPath.builderFromString (sSchema,
+                                                                                          StandardCharsets.UTF_8)
+                                                                        .build ();
+    String sID = _getTreeID (aSCH.applySchematronValidationToSVRL (aDoc, null));
+    assertTrue ("Expected a native Saxon tree, got ID '" + sID + "'", sID.matches ("d\\d+e\\d+"));
+    sID = _getTreeID (aSCH.applySchematronValidationToSVRL (aDoc, "https://example.org/input.xml"));
+    assertTrue ("Expected a native Saxon tree, got ID '" + sID + "'", sID.matches ("d\\d+e\\d+"));
+    assertTrue (aSCH.getSchematronValidity (aDoc, null).isInvalid ());
+
+    // The original DOM is not changed
+    assertEquals ("root", aDoc.getDocumentElement ().getLocalName ());
+
+    // A custom validation handler receives the original DOM nodes - wrapped DOM
+    final IPSValidationHandler aHandler = new IPSValidationHandler ()
+    {};
+    final SchematronResourcePureXPath aSCH2 = SchematronResourcePureXPath.builderFromString (sSchema,
+                                                                                           StandardCharsets.UTF_8)
+                                                                         .customValidationHandler (aHandler)
+                                                                         .build ();
+    sID = _getTreeID (aSCH2.applySchematronValidationToSVRL (aDoc, null));
+    assertTrue ("Expected a wrapped DOM, got ID '" + sID + "'", sID.startsWith ("w"));
+  }
 }

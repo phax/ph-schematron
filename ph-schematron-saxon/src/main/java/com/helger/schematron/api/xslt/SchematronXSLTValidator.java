@@ -68,6 +68,29 @@ public final class SchematronXSLTValidator
   {}
 
   /**
+   * Create the source for a DOM node to validate. A DOM document becomes a {@link SaxonDOMSource},
+   * so that Saxon builds its native tree once per validation instead of navigating the DOM (a
+   * snapshot of the document). Any other node gives a regular {@link DOMSource}. To keep the
+   * wrapped DOM (e.g. for extension functions that need the original DOM nodes), pass a
+   * {@link DOMSource} to the {@link Source} based methods instead.
+   *
+   * @param aXMLNode
+   *        The XML node to validate. May not be <code>null</code>.
+   * @param sBaseURI
+   *        Optional base URI used as the source system ID.
+   * @return The source to validate. Never <code>null</code>.
+   * @since 10.3.5
+   */
+  @NonNull
+  public static DOMSource createSourceForNode (@NonNull final Node aXMLNode, @Nullable final String sBaseURI)
+  {
+    ValueEnforcer.notNull (aXMLNode, "XMLNode");
+    if (aXMLNode instanceof Document)
+      return new SaxonDOMSource (aXMLNode, sBaseURI);
+    return new DOMSource (aXMLNode, sBaseURI);
+  }
+
+  /**
    * Apply the compiled Schematron provider to the given XML source.
    *
    * @param aProvider
@@ -189,8 +212,8 @@ public final class SchematronXSLTValidator
   }
 
   /**
-   * Convenience overload taking a DOM node and base URI. Wraps the node in a {@link DOMSource} with
-   * the supplied system ID and delegates to
+   * Convenience overload taking a DOM node and base URI. Creates the source with
+   * {@link #createSourceForNode(Node, String)} and delegates to
    * {@link #applyValidation(ISchematronXSLTBasedProvider, Source, ErrorListener, URIResolver, Map)}.
    *
    * @param aProvider
@@ -256,10 +279,12 @@ public final class SchematronXSLTValidator
                                           @Nullable final Map <String, ?> aParameters,
                                           @Nullable final ISchematronTemplateTelemetry aTelemetry) throws TransformerException
   {
-    ValueEnforcer.notNull (aXMLNode, "XMLNode");
-    final DOMSource aSource = new DOMSource (aXMLNode);
-    aSource.setSystemId (sBaseURI);
-    return applyValidation (aProvider, aSource, aErrorListener, aURIResolver, aParameters, aTelemetry);
+    return applyValidation (aProvider,
+                            createSourceForNode (aXMLNode, sBaseURI),
+                            aErrorListener,
+                            aURIResolver,
+                            aParameters,
+                            aTelemetry);
   }
 
   /**

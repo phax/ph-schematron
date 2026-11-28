@@ -19,6 +19,7 @@ package com.helger.schematron.xslt;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import java.io.StringReader;
 
@@ -32,8 +33,11 @@ import org.junit.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import com.helger.schematron.api.xslt.SchematronXSLTValidator;
 import com.helger.schematron.saxon.SaxonDOMSource;
+import com.helger.schematron.svrl.SVRLHelper;
 import com.helger.schematron.svrl.SVRLMarshaller;
+import com.helger.schematron.svrl.jaxb.SchematronOutputType;
 import com.helger.xml.serialize.read.DOMReader;
 
 /**
@@ -67,6 +71,33 @@ public final class SchematronResourceXSLTNativeDOMTest
         </xsl:template>
       </xsl:stylesheet>
       """;
+
+  /**
+   * Reports the ID Saxon generates for the document element. Saxon generates IDs starting with "w"
+   * for nodes of a wrapped DOM and IDs like "d1e2" for nodes of its native tree.
+   */
+  private static final String XSLT_TREE_ID = """
+      <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+          xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
+        <xsl:template match="/|root">
+          <svrl:schematron-output>
+            <svrl:failed-assert test="false()" location="/*">
+              <svrl:text><xsl:value-of select="generate-id(/*)"/></svrl:text>
+            </svrl:failed-assert>
+          </svrl:schematron-output>
+        </xsl:template>
+      </xsl:stylesheet>
+      """;
+
+  private static void _assertNativeTree (final boolean bExpectedNative, final SchematronOutputType aSVRL)
+  {
+    assertNotNull (aSVRL);
+    final String sID = SVRLHelper.getAllFailedAssertions (aSVRL).getFirstOrNull ().getText ();
+    if (bExpectedNative)
+      assertTrue ("Expected a native Saxon tree, got ID '" + sID + "'", sID.matches ("d\\d+e\\d+"));
+    else
+      assertTrue ("Expected a wrapped DOM, got ID '" + sID + "'", sID.startsWith ("w"));
+  }
 
   private static void _assertMatchesWrappedDOM (final DOMSource aSource, final boolean bNative) throws Exception
   {
@@ -143,5 +174,52 @@ public final class SchematronResourceXSLTNativeDOMTest
     aOriginalItem.setTextContent ("after");
     assertEquals ("https://example.org/nested/|after",
                   aResource.applySchematronValidation (aSource).getDocumentElement ().getAttribute ("title"));
+  }
+
+  @Test
+  public void testNodeOverloadsUseNativeTree () throws Exception
+  {
+    final Document aDoc = DOMReader.readXMLDOM ("<root><item/></root>");
+    final SchematronResourceXSLT aResource = SchematronResourceXSLT.builderFromString (XSLT_TREE_ID)
+                                                                   .validateSVRL (false)
+                                                                   .build ();
+
+    // A DOM document passed as Node is validated on the native tree
+    _assertNativeTree (true, aResource.applySchematronValidationToSVRL (aDoc, null));
+    _assertNativeTree (true, aResource.applySchematronValidationToSVRL (aDoc, "https://example.org/input.xml"));
+    _assertNativeTree (true,
+                       new SVRLMarshaller ().setUseSchema (false)
+                                            .read (aResource.applySchematronValidation (aDoc, null)));
+    _assertNativeTree (true,
+                       SchematronXSLTValidator.applyToSVRL (aResource.getXSLTProvider (),
+                                                            aDoc,
+                                                            null,
+                                                            null,
+                                                            null,
+                                                            null,
+                                                            false));
+
+    // An explicit SaxonDOMSource is validated on the native tree
+    _assertNativeTree (true, aResource.applySchematronValidationToSVRL (new SaxonDOMSource (aDoc)));
+
+    // A regular DOMSource keeps the wrapped DOM
+    _assertNativeTree (false, aResource.applySchematronValidationToSVRL (new DOMSource (aDoc)));
+
+    // Any other node than a document keeps the wrapped DOM
+    _assertNativeTree (false, aResource.applySchematronValidationToSVRL (aDoc.getDocumentElement (), null));
+  }
+
+  @Test
+  public void testCreateSourceForNode ()
+  {
+    final Document aDoc = DOMReader.readXMLDOM ("<root><item/></root>");
+    final DOMSource aDocSource = SchematronXSLTValidator.createSourceForNode (aDoc, "https://example.org/input.xml");
+    assertTrue (aDocSource instanceof SaxonDOMSource);
+    assertSame (aDoc, aDocSource.getNode ());
+    assertEquals ("https://example.org/input.xml", aDocSource.getSystemId ());
+
+    final DOMSource aElementSource = SchematronXSLTValidator.createSourceForNode (aDoc.getDocumentElement (), null);
+    assertEquals (DOMSource.class, aElementSource.getClass ());
+    assertSame (aDoc.getDocumentElement (), aElementSource.getNode ());
   }
 }

@@ -21,20 +21,25 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Document;
 
 import com.helger.base.state.EValidity;
 import com.helger.io.resource.FileSystemResource;
+import com.helger.io.resource.inmemory.ReadableResourceString;
 import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
+import com.helger.schematron.svrl.SVRLHelper;
 import com.helger.schematron.svrl.SVRLMarshaller;
 import com.helger.schematron.svrl.jaxb.DiagnosticReference;
 import com.helger.schematron.svrl.jaxb.FailedAssert;
 import com.helger.schematron.svrl.jaxb.SchematronOutputType;
 import com.helger.schematron.svrl.jaxb.SuccessfulReport;
+import com.helger.xml.serialize.read.DOMReader;
 
 /**
  * Phase 1 smoke tests for {@link SchematronResourcePureXslt}.
@@ -401,5 +406,45 @@ public final class SchematronResourcePureXsltTest
     // The phsch-path mode templates must have produced the canonical location of the context node
     final String sLocation = _firstFailedAssert (aSVRL).getLocation ();
     assertEquals ("phsch-path mode should produce the canonical location of the context node", "/tag1[1]", sLocation);
+  }
+
+  private static void _assertNativeTree (final SchematronOutputType aSVRL)
+  {
+    assertNotNull (aSVRL);
+    assertEquals (2, SVRLHelper.getAllFailedAssertions (aSVRL).size ());
+    for (final var aFailedAssert : SVRLHelper.getAllFailedAssertions (aSVRL))
+    {
+      final String sID = aFailedAssert.getText ();
+      // Saxon generates IDs starting with "w" for nodes of a wrapped DOM and IDs like "d1e2" for
+      // nodes of its native tree
+      assertTrue ("Expected a native Saxon tree, got ID '" + sID + "'", sID.matches ("d\\d+e\\d+"));
+    }
+  }
+
+  @Test
+  public void testDomDocumentUsesNativeTree () throws Exception
+  {
+    // The global variable is evaluated on the global context item, the assertion on the rule context
+    final String sSchema = "<iso:schema xmlns:iso='http://purl.oclc.org/dsdl/schematron' queryBinding='xslt2'>\n" +
+                           "  <iso:let name='globalID' value='generate-id(/*)'/>\n" +
+                           "  <iso:pattern>\n" +
+                           "    <iso:rule context='/*'>\n" +
+                           "      <iso:assert test='false()'><iso:value-of select='generate-id(.)'/></iso:assert>\n" +
+                           "      <iso:assert test='false()'><iso:value-of select='$globalID'/></iso:assert>\n" +
+                           "    </iso:rule>\n" +
+                           "  </iso:pattern>\n" +
+                           "</iso:schema>";
+    final String sXML = "<root><item/></root>";
+    final SchematronResourcePureXslt aSCH = SchematronResourcePureXslt.builderFromString (sSchema,
+                                                                                        StandardCharsets.UTF_8)
+                                                                      .build ();
+
+    final Document aDoc = DOMReader.readXMLDOM (sXML);
+    _assertNativeTree (aSCH.applySchematronValidationToSVRL (aDoc, null));
+    _assertNativeTree (aSCH.applySchematronValidationToSVRL (aDoc, "https://example.org/input.xml"));
+    _assertNativeTree (aSCH.applySchematronValidationToSVRL (new ReadableResourceString (sXML,
+                                                                                         StandardCharsets.UTF_8)));
+    // The original DOM is not changed
+    assertEquals ("root", aDoc.getDocumentElement ().getLocalName ());
   }
 }

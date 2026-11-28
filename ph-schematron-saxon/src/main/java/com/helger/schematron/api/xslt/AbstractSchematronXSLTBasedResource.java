@@ -23,7 +23,6 @@ import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.URIResolver;
-import javax.xml.transform.dom.DOMSource;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -479,24 +478,17 @@ public abstract class AbstractSchematronXSLTBasedResource <IMPLTYPE extends Abst
   public Document applySchematronValidation (@NonNull final Node aXMLNode,
                                              @Nullable final String sBaseURI) throws TransformerException
   {
-    ValueEnforcer.notNull (aXMLNode, "XMLNode");
-
-    final DOMSource aSource = new DOMSource (aXMLNode);
-    aSource.setSystemId (sBaseURI);
-    return applySchematronValidation (aSource);
+    // A DOM document is validated on a native Saxon tree
+    return applySchematronValidation (SchematronXSLTValidator.createSourceForNode (aXMLNode, sBaseURI));
   }
 
   @Nullable
   public SchematronOutputType applySchematronValidationToSVRL (@NonNull final Node aXMLNode,
                                                                @Nullable final String sBaseURI) throws TransformerException
   {
-    ValueEnforcer.notNull (aXMLNode, "XMLNode");
-
     // Route through the Source overload so the single telemetry choke point covers both entry
-    // points
-    final DOMSource aSource = new DOMSource (aXMLNode);
-    aSource.setSystemId (sBaseURI);
-    return applySchematronValidationToSVRL (aSource);
+    // points. A DOM document is validated on a native Saxon tree.
+    return applySchematronValidationToSVRL (SchematronXSLTValidator.createSourceForNode (aXMLNode, sBaseURI));
   }
 
   @Override
