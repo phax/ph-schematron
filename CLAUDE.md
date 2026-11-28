@@ -42,6 +42,13 @@ is used automatically, otherwise it must be set via `xsltProcessor (...)`. Saxon
 of phoxtrot is filed in `../phoxtrot/docs/SUGGESTIONS.md`, and a test may only exclude or normalise it with a comment
 naming the suggestion. Do not change anything else in the phoxtrot repository (another session works there).
 
+Input trees: a DOM document to validate goes to the processor's own tree, never as a navigated DOM: a document of the
+caller via `SchematronXSLTValidator.createSourceForNode`, an internally parsed one via
+`ISchematronXsltProcessor.createSourceForInternalDocument` (Saxon: `SaxonDOMSource`, converted in `getEffectiveSource`;
+phoxtrot: `XdmSource`). Only a plain `DOMSource` passed to the `Source` methods (#198), a node other than a document,
+and the pure XPath engine with a custom validation handler without `copyDomToSaxonTree` keep the DOM.
+`SchematronResourceXSLTProcessorTreeTest` and `SchematronResourcePureXsltProcessorTreeTest` check this on both processors.
+
 Public API entry points users see first: `SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourcePure`, `SchematronResourceSchXslt`.
 
 ## Build & Test
