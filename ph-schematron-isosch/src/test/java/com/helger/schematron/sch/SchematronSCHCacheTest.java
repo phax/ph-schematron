@@ -16,8 +16,11 @@
  */
 package com.helger.schematron.sch;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Locale;
@@ -183,5 +186,39 @@ public final class SchematronSCHCacheTest
           LOGGER.info ("!!" + XMLWriter.getNodeAsString (aPreprocessor.getXSLTDocument ()));
         }
       }
+  }
+
+  @Test
+  public void testParametersInCacheKey () throws Exception
+  {
+    final SchematronSCHCache aCache = new SchematronSCHCache ();
+    final IReadableResource aRes = new ClassPathResource (VALID_SCHEMATRON);
+    final ISchematronXSLTBasedProvider aProviderA = SchematronResourceSCH.builder (aRes)
+                                                                         .cache (aCache)
+                                                                         .parameter ("p", "a")
+                                                                         .build ()
+                                                                         .getXSLTProvider ();
+    assertNotNull (aProviderA);
+    // Same parameter value - same cache entry
+    assertSame (aProviderA,
+                SchematronResourceSCH.builder (aRes).cache (aCache).parameter ("p", "a").build ().getXSLTProvider ());
+    // Other parameter value - other cache entry
+    final ISchematronXSLTBasedProvider aProviderB = SchematronResourceSCH.builder (aRes)
+                                                                         .cache (aCache)
+                                                                         .parameter ("p", "b")
+                                                                         .build ()
+                                                                         .getXSLTProvider ();
+    assertNotNull (aProviderB);
+    assertNotSame (aProviderA, aProviderB);
+    assertEquals (2, aCache.size ());
+
+    // Values without a reliable equals are not cached, unless forced
+    assertTrue (SchematronSCHConfig.builder (aRes).parameter ("p", Integer.valueOf (5)).build ().canCacheResult ());
+    assertFalse (SchematronSCHConfig.builder (aRes).parameter ("p", new Object ()).build ().canCacheResult ());
+    assertTrue (SchematronSCHConfig.builder (aRes)
+                                   .parameter ("p", new Object ())
+                                   .forceCacheResult (true)
+                                   .build ()
+                                   .canCacheResult ());
   }
 }

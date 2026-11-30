@@ -68,6 +68,14 @@ public class SchematronProviderXSLTFromSchXslt2 implements ISchematronXSLTBasedP
    */
   public static final String TRANSPILE_PATH = "/content/transpile.xsl";
 
+  /**
+   * The name of the SchXslt2 transpiler parameter that selects the Schematron phase, in Clark
+   * notation.
+   *
+   * @since 10.3.6
+   */
+  public static final String PARAMETER_PHASE = "{http://dmaus.name/ns/2023/schxslt}phase";
+
   private static Templates s_aTemplate;
 
   private final SchematronSchXslt2Config m_aConfig;
@@ -101,8 +109,8 @@ public class SchematronProviderXSLTFromSchXslt2 implements ISchematronXSLTBasedP
 
   /**
    * Apply error-listener + URI-resolver from the config to the transpile {@link Transformer}, copy
-   * across all configured XSLT parameters, and inject the Schematron <code>phase</code> and
-   * <code>langCode</code> parameters.
+   * across all configured XSLT parameters, and inject the Schematron phase (as
+   * {@link #PARAMETER_PHASE}) and <code>langCode</code> parameters.
    */
   private static void _applyConfigToTransformer (@NonNull final SchematronSchXslt2Config aConfig,
                                                  @NonNull final Transformer aTransformer)
@@ -122,7 +130,7 @@ public class SchematronProviderXSLTFromSchXslt2 implements ISchematronXSLTBasedP
     // Set the Schematron parameters last so they cannot be overwritten by a custom parameter.
     final String sPhase = aConfig.getPhase ();
     if (sPhase != null)
-      aTransformer.setParameter ("phase", sPhase);
+      aTransformer.setParameter (PARAMETER_PHASE, sPhase);
     final String sLanguageCode = aConfig.getLanguageCode ();
     if (sLanguageCode != null)
       aTransformer.setParameter ("langCode", sLanguageCode);
