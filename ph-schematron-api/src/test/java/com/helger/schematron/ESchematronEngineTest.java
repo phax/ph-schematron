@@ -42,6 +42,8 @@ public final class ESchematronEngineTest
     }
     // Additional ID
     assertSame (ESchematronEngine.ISO_SCHEMATRON, ESchematronEngine.getFromIDOrNull ("iso"));
+    assertSame (ESchematronEngine.SCHXSLT1, ESchematronEngine.getFromIDOrNull ("schxslt-xslt2"));
+    assertSame (ESchematronEngine.SCHXSLT1_XSLT1, ESchematronEngine.getFromIDOrNull ("schxslt1-xslt1"));
     // Case sensitive
     assertNull (ESchematronEngine.getFromIDOrNull ("ISO"));
   }
@@ -53,6 +55,7 @@ public final class ESchematronEngineTest
     assertTrue (ESchematronEngine.PURE_XSLT.isXsltProcessorSelectable ());
     assertTrue (ESchematronEngine.ISO_SCHEMATRON.isXsltProcessorSelectable ());
     assertTrue (ESchematronEngine.SCHXSLT1.isXsltProcessorSelectable ());
+    assertTrue (ESchematronEngine.SCHXSLT1_XSLT1.isXsltProcessorSelectable ());
     assertTrue (ESchematronEngine.SCHXSLT2.isXsltProcessorSelectable ());
     assertTrue (ESchematronEngine.XSLT_PREBUILT.isXsltProcessorSelectable ());
   }

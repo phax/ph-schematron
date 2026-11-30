@@ -76,6 +76,16 @@ public final class ConvertCommandTest
       // The engines differ in the root element name and prefix
       assertTrue (aResult.out ().contains ("\"http://www.w3.org/1999/XSL/Transform\""));
     }
+
+    // The XSLT 1 engine needs a Schematron with the XSLT 1.0 query binding
+    final CliResult aResult = CliRunner.run ("convert",
+                                             "-e",
+                                             "schxslt-xslt1",
+                                             "-o",
+                                             "-",
+                                             "src/test/resources/external/levels-xslt1/levels.sch");
+    assertEquals (aResult.err (), SchematronCli.EXIT_OK, aResult.exitCode ());
+    assertTrue (aResult.out ().contains ("\"http://www.w3.org/1999/XSL/Transform\""));
   }
 
   @Test

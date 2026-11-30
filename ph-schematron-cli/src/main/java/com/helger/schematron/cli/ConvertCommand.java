@@ -55,7 +55,7 @@ import picocli.CommandLine.Spec;
  */
 @Command (name = "convert",
           mixinStandardHelpOptions = true,
-          description = "Convert Schematron files to XSLT files. The engine must be iso-schematron, schxslt, schxslt2 or pure-xslt.")
+          description = "Convert Schematron files to XSLT files. The engine must be iso-schematron, schxslt, schxslt-xslt1, schxslt2 or pure-xslt.")
 public final class ConvertCommand implements Callable <Integer>
 {
   /** The output value for the standard output */

@@ -51,10 +51,18 @@ public enum ESchematronEngine implements IHasID <String>
   ISO_SCHEMATRON ("iso-schematron", new CommonsHashSet <> ("iso", "isoschematron", "schematron", "sch"), true, true),
 
   /**
+   * SchXslt v1 (XSLT 1) for Schematrons without a query binding or with the {@code xslt} query
+   * binding.
+   *
+   * @since 11.1.0
+   */
+  SCHXSLT1_XSLT1 ("schxslt-xslt1", new CommonsHashSet <> ("schxslt1-xslt1"), true, true),
+
+  /**
    * SchXslt v1 (XSLT 2). The {@code "schxslt-xslt2"} alias mirrors the pre-v10
    * {@code ESchematronMode.SCHXSLT_XSLT2} id.
    */
-  SCHXSLT1 ("schxslt", new CommonsHashSet <> ("schxslt1", "schxslt-xslt2"), true, true),
+  SCHXSLT1 ("schxslt", new CommonsHashSet <> ("schxslt1", "schxslt-xslt2", "schxslt1-xslt2"), true, true),
 
   /** SchXslt v2 (XSLT 3). */
   SCHXSLT2 ("schxslt2", new CommonsHashSet <> (), true, true),

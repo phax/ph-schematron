@@ -100,6 +100,9 @@ public final class SchematronValidationMojo extends AbstractMojo
    * {@code phaseName}, {@code languageCode}, {@code parameters}.</li>
    * <li><code>schxslt</code> (aliases: <code>schxslt1</code>, <code>schxslt-xslt2</code>) - SchXslt
    * v1 (XSLT 2). Honours {@code phaseName}, {@code languageCode}, {@code parameters}.</li>
+   * <li><code>schxslt-xslt1</code> (alias: <code>schxslt1-xslt1</code>) - SchXslt v1 (XSLT 1) for
+   * Schematrons without a query binding or with the <code>xslt</code> query binding. Honours
+   * {@code phaseName}, {@code languageCode}, {@code parameters}.</li>
    * <li><code>schxslt2</code> - SchXslt v2 (XSLT 3). Honours {@code phaseName},
    * {@code languageCode}, {@code parameters}.</li>
    * <li><code>xslt</code> - apply a pre-built XSLT file directly ({@code SchematronResourceXSLT}).
@@ -171,7 +174,8 @@ public final class SchematronValidationMojo extends AbstractMojo
   /**
    * Define the phase to be used for Schematron validation. By default the <code>defaultPhase</code>
    * attribute of the Schematron file is used. Honoured by the {@code pure-xpath},
-   * {@code pure-xslt}, {@code iso-schematron}, {@code schxslt} and {@code schxslt2} engines;
+   * {@code pure-xslt}, {@code iso-schematron}, {@code schxslt}, {@code schxslt-xslt1} and
+   * {@code schxslt2} engines;
    * ignored by {@code xslt} (the phase is baked into the pre-built stylesheet at build time).
    */
   @Parameter (name = "phaseName")
@@ -179,8 +183,8 @@ public final class SchematronValidationMojo extends AbstractMojo
 
   /**
    * Define the language code to be used for Schematron diagnostic messages. Default is English.
-   * Supported codes: cs, de, en, fr, nl. Honoured by the {@code iso-schematron}, {@code schxslt}
-   * and {@code schxslt2} engines (where it is forwarded to the ISO / SchXslt stylesheet chain).
+   * Supported codes: cs, de, en, fr, nl. Honoured by the {@code iso-schematron}, {@code schxslt},
+   * {@code schxslt-xslt1} and {@code schxslt2} engines (where it is forwarded to the ISO / SchXslt stylesheet chain).
    * Ignored by {@code pure-xpath}, {@code pure-xslt} and {@code xslt}.
    */
   @Parameter (name = "languageCode")
@@ -189,7 +193,7 @@ public final class SchematronValidationMojo extends AbstractMojo
   /**
    * Custom parameters forwarded to the SCH-to-XSLT preprocessing stage (used as {@code <xsl:param>}
    * bindings on the generated stylesheet). Honoured by {@code iso-schematron}, {@code schxslt},
-   * {@code schxslt2} and {@code xslt}. Ignored by {@code pure-xpath} and {@code pure-xslt}.
+   * {@code schxslt-xslt1}, {@code schxslt2} and {@code xslt}. Ignored by {@code pure-xpath} and {@code pure-xslt}.
    */
   @Parameter (name = "parameters")
   @Since ("5.0.2")
@@ -230,10 +234,10 @@ public final class SchematronValidationMojo extends AbstractMojo
 
   /**
    * The XSLT processor for the engines <code>pure-xslt</code>, <code>iso-schematron</code>,
-   * <code>schxslt</code>, <code>schxslt2</code> and <code>xslt</code>: <code>saxon</code> (contained in the plugin) or
-   * <code>phoxtrot</code> (requires <code>ph-schematron-phoxtrot</code> as plugin dependency). If not
-   * set, the only XSLT processor on the class path is used; with both on the class path it must be
-   * set.
+   * <code>schxslt</code>, <code>schxslt-xslt1</code>, <code>schxslt2</code> and <code>xslt</code>: <code>saxon</code>
+   * (contained in the plugin) or <code>phoxtrot</code> (requires <code>ph-schematron-phoxtrot</code> as
+   * plugin dependency). If not set, the only XSLT processor on the class path is used; with both on
+   * the class path it must be set.
    */
   @Parameter (name = "xsltProcessor")
   @Since ("11.0.0")

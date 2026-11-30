@@ -37,6 +37,9 @@ import com.helger.schematron.purexslt.xslt.SchematronToXsltConverter;
 import com.helger.schematron.sch.SchematronProviderXSLTFromSCH;
 import com.helger.schematron.sch.SchematronResourceSCH;
 import com.helger.schematron.sch.SchematronSCHConfig;
+import com.helger.schematron.schxslt.xslt1.SchematronProviderXSLTFromSchXslt_XSLT1;
+import com.helger.schematron.schxslt.xslt1.SchematronResourceSchXslt_XSLT1;
+import com.helger.schematron.schxslt.xslt1.SchematronSchXslt_XSLT1Config;
 import com.helger.schematron.schxslt.xslt2.SchematronProviderXSLTFromSchXslt_XSLT2;
 import com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2;
 import com.helger.schematron.schxslt.xslt2.SchematronSchXslt_XSLT2Config;
@@ -79,8 +82,14 @@ final class ComparedPipeline
                                                                                   "external/test-sch/biicore/BIICORE-UBL-T14.sch",
                                                                                   "external/test-sch/biicore/BIICORE-UBL-T15.sch");
 
+  /** The XML files to validate with the shared test Schematrons */
+  private static final ICommonsList <IReadableResource> VALID_XMLS = SchematronTestHelper.getAllValidXMLFiles ()
+                                                                                         .getAll (x -> x.getPath ()
+                                                                                                        .endsWith (".xml"));
+
   static final ComparedPipeline ISO = new ComparedPipeline ("iso",
                                                             SchematronTestHelper.getAllValidSchematronFiles (),
+                                                            VALID_XMLS,
                                                             (r,
                                                              p) -> SchematronProviderXSLTFromSCH.createSchematronXSLT (SchematronSCHConfig.builder (r)
                                                                                                                                           .xsltProcessor (p)
@@ -95,6 +104,7 @@ final class ComparedPipeline
 
   static final ComparedPipeline SCHXSLT1 = new ComparedPipeline ("schxslt1",
                                                                  SchematronTestHelper.getAllValidSchematronFiles (),
+                                                                 VALID_XMLS,
                                                                  (r,
                                                                   p) -> SchematronProviderXSLTFromSchXslt_XSLT2.createSchematronXSLT (SchematronSchXslt_XSLT2Config.builder (r)
                                                                                                                                                                    .xsltProcessor (p)
@@ -107,8 +117,30 @@ final class ComparedPipeline
                                                                  new CommonsHashSet <> (),
                                                                  new CommonsHashSet <> ());
 
+  /**
+   * The shared test files use the XSLT 2.0 query binding, so this pipeline has its own Schematron
+   * and XML files.
+   */
+  static final ComparedPipeline SCHXSLT1_XSLT1 = new ComparedPipeline ("schxslt1-xslt1",
+                                                                       new CommonsArrayList <> (new ClassPathResource ("external/schxslt-xslt1/order.sch"),
+                                                                                                new ClassPathResource ("external/schxslt-xslt1/no-query-binding.sch")),
+                                                                       new CommonsArrayList <> (new ClassPathResource ("external/schxslt-xslt1/order-valid.xml"),
+                                                                                                new ClassPathResource ("external/schxslt-xslt1/order-invalid.xml")),
+                                                                       (r,
+                                                                        p) -> SchematronProviderXSLTFromSchXslt_XSLT1.createSchematronXSLT (SchematronSchXslt_XSLT1Config.builder (r)
+                                                                                                                                                                         .xsltProcessor (p)
+                                                                                                                                                                         .build ()),
+                                                                       (r, p) -> SchematronResourceSchXslt_XSLT1.builder (r)
+                                                                                                                .xsltProcessor (p)
+                                                                                                                .useCache (false)
+                                                                                                                .build (),
+                                                                       new CommonsHashSet <> (),
+                                                                       new CommonsHashSet <> (),
+                                                                       new CommonsHashSet <> ());
+
   static final ComparedPipeline SCHXSLT2 = new ComparedPipeline ("schxslt2",
                                                                  SchematronTestHelper.getAllValidSchematronFiles (),
+                                                                 VALID_XMLS,
                                                                  (r,
                                                                   p) -> SchematronProviderXSLTFromSchXslt2.createSchematronXSLT (SchematronSchXslt2Config.builder (r)
                                                                                                                                                          .xsltProcessor (p)
@@ -127,6 +159,7 @@ final class ComparedPipeline
    */
   static final ComparedPipeline PURE_XSLT = new ComparedPipeline ("pure-xslt",
                                                                   SchematronTestHelper.getAllValidSchematronFiles (),
+                                                                  VALID_XMLS,
                                                                   (r, p) -> {
                                                                     try
                                                                     {
@@ -148,6 +181,7 @@ final class ComparedPipeline
 
   static final ComparedPipeline XSLT_PREBUILT = new ComparedPipeline ("xslt",
                                                                       new CommonsArrayList <> (new ClassPathResource ("external/test-xslt/valid01.xslt")),
+                                                                      VALID_XMLS,
                                                                       null,
                                                                       (r, p) -> SchematronResourceXSLT.builder (r)
                                                                                                       .xsltProcessor (p)
@@ -159,6 +193,7 @@ final class ComparedPipeline
 
   private final String m_sID;
   private final ICommonsList <IReadableResource> m_aSources;
+  private final ICommonsList <IReadableResource> m_aXMLs;
   private final IXSLTCreator m_aXSLTCreator;
   private final IResourceCreator m_aResourceCreator;
   private final ICommonsSet <String> m_aNoSaxonReference;
@@ -167,6 +202,7 @@ final class ComparedPipeline
 
   private ComparedPipeline (@NonNull final String sID,
                             @NonNull final ICommonsList <IReadableResource> aSources,
+                            @NonNull final ICommonsList <IReadableResource> aXMLs,
                             @Nullable final IXSLTCreator aXSLTCreator,
                             @NonNull final IResourceCreator aResourceCreator,
                             @NonNull final ICommonsSet <String> aNoSaxonReference,
@@ -175,6 +211,7 @@ final class ComparedPipeline
   {
     m_sID = sID;
     m_aSources = aSources;
+    m_aXMLs = aXMLs;
     m_aXSLTCreator = aXSLTCreator;
     m_aResourceCreator = aResourceCreator;
     m_aNoSaxonReference = aNoSaxonReference;
@@ -195,6 +232,15 @@ final class ComparedPipeline
   ICommonsList <IReadableResource> getAllSources ()
   {
     return m_aSources;
+  }
+
+  /**
+   * @return The XML files to validate with each Schematron (or XSLT) file.
+   */
+  @NonNull
+  ICommonsList <IReadableResource> getAllXMLs ()
+  {
+    return m_aXMLs;
   }
 
   /**

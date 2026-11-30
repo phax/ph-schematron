@@ -17,7 +17,8 @@
 #
 
 # Builds and pushes the Docker image of the command line client for amd64 and arm64.
-# Run it from this directory, after "mvn install" of the released version.
+# Run it from this directory, with "version" set to the released version. The Dockerfile downloads the
+# shaded JAR of that version from the GitHub release - a local build is never used.
 
 version=11.0.0
 
@@ -26,15 +27,8 @@ version=11.0.0
 
 set -e
 
-# The Dockerfile copies the shaded JAR from target/ - it must be exactly the one of this version
-jars=(../ph-schematron-cli/target/ph-schematron-cli-*-shaded.jar)
-if [ ${#jars[@]} -ne 1 ] || [ "${jars[0]}" != "../ph-schematron-cli/target/ph-schematron-cli-$version-shaded.jar" ]; then
-  echo "Expected exactly ph-schematron-cli/target/ph-schematron-cli-$version-shaded.jar, found: ${jars[*]}"
-  exit 1
-fi
-
 echo Starting buildx
 docker buildx rm ph-schematron || true
 docker buildx create --name ph-schematron --driver docker-container
 
-docker buildx build --builder ph-schematron --platform=linux/amd64,linux/arm64 --push --pull -t phelger/schematron:$version -t phelger/schematron:latest -f ../ph-schematron-cli/Dockerfile ../ph-schematron-cli
+docker buildx build --builder ph-schematron --platform=linux/amd64,linux/arm64 --push --pull --build-arg VERSION=$version -t phelger/schematron:$version -t phelger/schematron:latest -f ../ph-schematron-cli/Dockerfile ../ph-schematron-cli

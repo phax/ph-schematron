@@ -37,6 +37,8 @@ public final class ValidateCommandTest
 {
   private static final String DIR = "src/test/resources/external/levels/";
   private static final String SCH = DIR + "levels.sch";
+  // The same rules with the XSLT 1.0 query binding
+  private static final String SCH_XSLT1 = "src/test/resources/external/levels-xslt1/levels.sch";
 
   @Rule
   public final TemporaryFolder m_aTempFolder = new TemporaryFolder ();
@@ -95,7 +97,7 @@ public final class ValidateCommandTest
           final CliResult aResult = CliRunner.run ("validate",
                                                    "-q",
                                                    "-s",
-                                                   SCH,
+                                                   eEngine == ESchematronEngine.SCHXSLT1_XSLT1 ? SCH_XSLT1 : SCH,
                                                    "-e",
                                                    eEngine.getID (),
                                                    "-x",

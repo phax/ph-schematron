@@ -192,12 +192,15 @@ public final class SchematronValidationRunnerTest
   public void testEntityResolverFromCatalog ()
   {
     final File aSch = new File ("src/test/resources/external/catalog/doc.sch");
+    // The same rule with the XSLT 1.0 query binding
+    final File aSchXslt1 = new File ("src/test/resources/external/catalog/doc-xslt1.sch");
     final CatalogResolver aResolver = SchematronCatalogHelper.createCatalogResolver (new CommonsArrayList <> (new File ("src/test/resources/external/catalog/catalog.xml")));
 
     for (final ESchematronEngine eEngine : ESchematronEngine.values ())
       if (eEngine != ESchematronEngine.XSLT_PREBUILT)
       {
-        final SchematronEngineResource aRes = SchematronEngineFactory.createResource (aSch,
+        final SchematronEngineResource aRes = SchematronEngineFactory.createResource (eEngine == ESchematronEngine.SCHXSLT1_XSLT1 ? aSchXslt1
+                                                                                                                                : aSch,
                                                                                       new SchematronEngineSettings ().setEngine (eEngine)
                                                                                                                      .setXsltProcessor (SchematronEngineFactory.getXsltProcessor (eEngine,
                                                                                                                                                                                   SaxonXsltProcessor.ID))

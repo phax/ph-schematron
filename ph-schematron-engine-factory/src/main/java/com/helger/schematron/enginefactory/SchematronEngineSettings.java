@@ -114,7 +114,8 @@ public class SchematronEngineSettings
   /**
    * @return The language code to use. May be <code>null</code> for the default (English). Only
    *         used by the engines {@link ESchematronEngine#ISO_SCHEMATRON},
-   *         {@link ESchematronEngine#SCHXSLT1} and {@link ESchematronEngine#SCHXSLT2}.
+   *         {@link ESchematronEngine#SCHXSLT1}, {@link ESchematronEngine#SCHXSLT1_XSLT1} and
+   *         {@link ESchematronEngine#SCHXSLT2}.
    */
   @Nullable
   public String getLanguageCode ()

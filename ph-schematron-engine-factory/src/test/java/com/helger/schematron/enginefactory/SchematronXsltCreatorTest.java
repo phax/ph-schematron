@@ -48,6 +48,8 @@ import com.helger.schematron.saxon.SaxonXsltProcessor;
 public final class SchematronXsltCreatorTest
 {
   private static final File SCH = new File ("src/test/resources/external/levels/levels.sch");
+  // The same rules with the XSLT 1.0 query binding
+  private static final File SCH_XSLT1 = new File ("src/test/resources/external/levels-xslt1/levels.sch");
 
   @Rule
   public final TemporaryFolder m_aTempFolder = new TemporaryFolder ();
@@ -119,12 +121,13 @@ public final class SchematronXsltCreatorTest
   @Test
   public void testCreateXsltInMemory () throws Exception
   {
-    final byte [] aSchBytes = SimpleFileIO.getAllFileBytes (SCH);
     for (final String sXsltProcessorID : new String [] { SaxonXsltProcessor.ID, PhoxtrotXsltProcessor.ID })
       for (final ESchematronEngine eEngine : ESchematronEngine.values ())
         if (SchematronEngineFactory.isXsltCreating (eEngine))
           for (final boolean bShowProgress : new boolean [] { false, true })
           {
+            final byte [] aSchBytes = SimpleFileIO.getAllFileBytes (eEngine == ESchematronEngine.SCHXSLT1_XSLT1 ? SCH_XSLT1
+                                                                                                                : SCH);
             final String sMsg = eEngine.getID () + "/" + sXsltProcessorID + "/" + bShowProgress;
             final SchematronXsltCreator aCreator = new SchematronXsltCreator (_createSettings (eEngine,
                                                                                                sXsltProcessorID),

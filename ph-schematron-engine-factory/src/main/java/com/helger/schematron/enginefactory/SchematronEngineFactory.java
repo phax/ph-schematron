@@ -44,6 +44,9 @@ import com.helger.schematron.purexslt.xslt.SchematronToXsltConverter;
 import com.helger.schematron.sch.SchematronProviderXSLTFromSCH;
 import com.helger.schematron.sch.SchematronResourceSCH;
 import com.helger.schematron.sch.SchematronSCHConfig;
+import com.helger.schematron.schxslt.xslt1.SchematronProviderXSLTFromSchXslt_XSLT1;
+import com.helger.schematron.schxslt.xslt1.SchematronResourceSchXslt_XSLT1;
+import com.helger.schematron.schxslt.xslt1.SchematronSchXslt_XSLT1Config;
 import com.helger.schematron.schxslt.xslt2.SchematronProviderXSLTFromSchXslt_XSLT2;
 import com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2;
 import com.helger.schematron.schxslt.xslt2.SchematronSchXslt_XSLT2Config;
@@ -196,6 +199,22 @@ public final class SchematronEngineFactory
         aRes.isValidSchematron ();
         yield new SchematronEngineResource (aRes, aErrorHdl.getErrorList ());
       }
+      case SCHXSLT1_XSLT1 ->
+      {
+        final CollectingTransformErrorListener aErrorHdl = new CollectingTransformErrorListener ();
+        final SchematronResourceSchXslt_XSLT1 aRes = SchematronResourceSchXslt_XSLT1.builderFromFile (aSchematronFile)
+                                                                                    .phase (aSettings.getPhase ())
+                                                                                    .languageCode (aSettings.getLanguageCode ())
+                                                                                    .forceCacheResult (aSettings.isForceCacheResult ())
+                                                                                    .parameters (aParams)
+                                                                                    .errorListener (aErrorHdl)
+                                                                                    .xsltProcessor (aSettings.getXsltProcessor ())
+                                                                                    .uriResolver (aSettings.getURIResolver ())
+                                                                                    .entityResolver (aSettings.getEntityResolver ())
+                                                                                    .build ();
+        aRes.isValidSchematron ();
+        yield new SchematronEngineResource (aRes, aErrorHdl.getErrorList ());
+      }
       case SCHXSLT2 ->
       {
         final CollectingTransformErrorListener aErrorHdl = new CollectingTransformErrorListener ();
@@ -285,6 +304,21 @@ public final class SchematronEngineFactory
                                                                                    .forceCacheResult (aSettings.isForceCacheResult ())
                                                                                    .build ();
         yield SchematronProviderXSLTFromSchXslt_XSLT2.createSchematronXSLT (aConfig);
+      }
+      case SCHXSLT1_XSLT1 ->
+      {
+        final ICommonsOrderedMap <String, String> aParams = aSettings.getAllParameters ();
+        aParams.put (SCHXSLT1_PARAM_COMPILE_METADATA, "false");
+        final SchematronSchXslt_XSLT1Config aConfig = SchematronSchXslt_XSLT1Config.builder (aSchematronResource)
+                                                                                   .errorListener (aErrorListener)
+                                                                                   .xsltProcessor (aSettings.getXsltProcessor ())
+                                                                                   .uriResolver (aSettings.getURIResolver ())
+                                                                                   .phase (aSettings.getPhase ())
+                                                                                   .languageCode (aSettings.getLanguageCode ())
+                                                                                   .parameters (aParams)
+                                                                                   .forceCacheResult (aSettings.isForceCacheResult ())
+                                                                                   .build ();
+        yield SchematronProviderXSLTFromSchXslt_XSLT1.createSchematronXSLT (aConfig);
       }
       case SCHXSLT2 ->
       {

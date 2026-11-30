@@ -164,9 +164,9 @@ public class Schematron extends AbstractSchematronTask
 
   /**
    * The XSLT processor for the engines <code>pure-xslt</code>, <code>iso-schematron</code>,
-   * <code>schxslt</code>, <code>schxslt2</code> and <code>xslt</code>: <code>saxon</code> or <code>phoxtrot</code>. If not
-   * set, the only XSLT processor on the class path is used; with both on the class path it must be
-   * set.
+   * <code>schxslt</code>, <code>schxslt-xslt1</code>, <code>schxslt2</code> and <code>xslt</code>: <code>saxon</code> or
+   * <code>phoxtrot</code>. If not set, the only XSLT processor on the class path is used; with both
+   * on the class path it must be set.
    */
   private String m_sXsltProcessor;
 

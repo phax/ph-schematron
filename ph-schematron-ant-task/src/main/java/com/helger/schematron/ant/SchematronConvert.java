@@ -123,7 +123,7 @@ public class SchematronConvert extends AbstractSchematronTask
 
   /**
    * The XSLT processor of the engines <code>pure-xslt</code>, <code>iso-schematron</code>,
-   * <code>schxslt</code> and <code>schxslt2</code>.
+   * <code>schxslt</code>, <code>schxslt-xslt1</code> and <code>schxslt2</code>.
    */
   private String m_sXsltProcessor;
 

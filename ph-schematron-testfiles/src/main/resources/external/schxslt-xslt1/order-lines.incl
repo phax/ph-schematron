@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pattern xmlns="http://purl.oclc.org/dsdl/schematron" id="lines">
+  <rule abstract="true" id="has-text">
+    <assert test="normalize-space(.) != ''"><name/> must not be empty.</assert>
+  </rule>
+  <rule context="/order">
+    <assert test="count(line) &lt;= $maxLines">An order has at most <value-of select="$maxLines"/> lines.</assert>
+    <report test="not(line)">The order has no lines.</report>
+  </rule>
+  <rule context="line">
+    <extends rule="has-text"/>
+  </rule>
+</pattern>

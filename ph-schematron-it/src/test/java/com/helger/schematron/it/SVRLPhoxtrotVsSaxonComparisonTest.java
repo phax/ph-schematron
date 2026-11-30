@@ -78,6 +78,7 @@ public final class SVRLPhoxtrotVsSaxonComparisonTest
   {
     return new CommonsArrayList <> (new Object [] { ComparedPipeline.ISO },
                                     new Object [] { ComparedPipeline.SCHXSLT1 },
+                                    new Object [] { ComparedPipeline.SCHXSLT1_XSLT1 },
                                     new Object [] { ComparedPipeline.SCHXSLT2 },
                                     new Object [] { ComparedPipeline.PURE_XSLT },
                                     new Object [] { ComparedPipeline.XSLT_PREBUILT });
@@ -132,8 +133,7 @@ public final class SVRLPhoxtrotVsSaxonComparisonTest
     final ISchematronXsltProcessor aSaxon = new SaxonXsltProcessor ();
     final ISchematronXsltProcessor aPhoxtrot = new PhoxtrotXsltProcessor ();
 
-    final ICommonsList <IReadableResource> aXMLs = SchematronTestHelper.getAllValidXMLFiles ()
-                                                                       .getAll (x -> x.getPath ().endsWith (".xml"));
+    final ICommonsList <IReadableResource> aXMLs = m_aPipeline.getAllXMLs ();
     final ICommonsList <String> aDifferent = new CommonsArrayList <> ();
     int nCompared = 0;
     int nBothFailed = 0;
@@ -192,6 +192,8 @@ public final class SVRLPhoxtrotVsSaxonComparisonTest
   {
     // Only for the pipelines that read Schematron
     Assume.assumeTrue (m_aPipeline.getXSLTCreator () != null);
+    // The XSLT 1 pipeline rejects the xslt2 query binding, and XPath 1.0 has no such type errors
+    Assume.assumeTrue (m_aPipeline != ComparedPipeline.SCHXSLT1_XSLT1);
 
     final String sSCH = "<schema xmlns='http://purl.oclc.org/dsdl/schematron' queryBinding='xslt2'>" +
                         "<ns prefix='xs' uri='http://www.w3.org/2001/XMLSchema'/>" +

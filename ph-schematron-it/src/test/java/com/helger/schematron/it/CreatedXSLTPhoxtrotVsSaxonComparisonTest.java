@@ -70,6 +70,7 @@ public final class CreatedXSLTPhoxtrotVsSaxonComparisonTest
   {
     return new CommonsArrayList <> (new Object [] { ComparedPipeline.ISO },
                                     new Object [] { ComparedPipeline.SCHXSLT1 },
+                                    new Object [] { ComparedPipeline.SCHXSLT1_XSLT1 },
                                     new Object [] { ComparedPipeline.SCHXSLT2 });
   }
 

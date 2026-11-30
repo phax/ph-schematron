@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<order currency="EURO">
+  <line amount="10">Apples</line>
+  <line amount="0">Pears</line>
+  <line amount="1"> </line>
+  <line amount="1">Plums</line>
+</order>

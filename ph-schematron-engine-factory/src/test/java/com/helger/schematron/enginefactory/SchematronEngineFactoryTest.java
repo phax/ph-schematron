@@ -46,11 +46,18 @@ import com.helger.schematron.saxon.SaxonXsltProcessor;
 public final class SchematronEngineFactoryTest
 {
   private static final File SCH = new File ("src/test/resources/external/levels/levels.sch");
+  // The same rules with the XSLT 1.0 query binding
+  private static final File SCH_XSLT1 = new File ("src/test/resources/external/levels-xslt1/levels.sch");
   private static final File XML_VALID = new File ("src/test/resources/external/levels/valid.xml");
   private static final File XML_ERROR = new File ("src/test/resources/external/levels/error.xml");
 
   @Rule
   public final TemporaryFolder m_aTempFolder = new TemporaryFolder ();
+
+  private static File _getSch (final ESchematronEngine eEngine)
+  {
+    return eEngine == ESchematronEngine.SCHXSLT1_XSLT1 ? SCH_XSLT1 : SCH;
+  }
 
   private static void _assertValidatesCorrectly (final SchematronEngineResource aRes) throws Exception
   {
@@ -68,10 +75,11 @@ public final class SchematronEngineFactoryTest
     assertTrue (SchematronEngineFactory.isXsltCreating (ESchematronEngine.PURE_XSLT));
     assertTrue (SchematronEngineFactory.isXsltCreating (ESchematronEngine.ISO_SCHEMATRON));
     assertTrue (SchematronEngineFactory.isXsltCreating (ESchematronEngine.SCHXSLT1));
+    assertTrue (SchematronEngineFactory.isXsltCreating (ESchematronEngine.SCHXSLT1_XSLT1));
     assertTrue (SchematronEngineFactory.isXsltCreating (ESchematronEngine.SCHXSLT2));
     assertFalse (SchematronEngineFactory.isXsltCreating (ESchematronEngine.XSLT_PREBUILT));
 
-    assertEquals ("'pure-xslt', 'iso-schematron', 'schxslt', 'schxslt2'",
+    assertEquals ("'pure-xslt', 'iso-schematron', 'schxslt', 'schxslt-xslt1', 'schxslt2'",
                   SchematronEngineFactory.getEngineIDsAsString (SchematronEngineFactory::isXsltCreating));
   }
 
@@ -119,7 +127,7 @@ public final class SchematronEngineFactoryTest
         {
           final SchematronEngineSettings aSettings = new SchematronEngineSettings ().setEngine (eEngine)
                                                                                     .setXsltProcessor (aProcessor);
-          _assertValidatesCorrectly (SchematronEngineFactory.createResource (SCH, aSettings));
+          _assertValidatesCorrectly (SchematronEngineFactory.createResource (_getSch (eEngine), aSettings));
         }
   }
 
@@ -132,7 +140,7 @@ public final class SchematronEngineFactoryTest
         {
           final SchematronEngineSettings aSettings = new SchematronEngineSettings ().setEngine (eEngine)
                                                                                     .setXsltProcessor (aProcessor);
-          final Document aXslt = SchematronEngineFactory.createXsltDocument (new FileSystemResource (SCH),
+          final Document aXslt = SchematronEngineFactory.createXsltDocument (new FileSystemResource (_getSch (eEngine)),
                                                                              aSettings,
                                                                              null);
           assertNotNull (eEngine + " / " + aProcessor.getID (), aXslt);

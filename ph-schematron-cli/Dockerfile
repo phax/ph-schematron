@@ -26,7 +26,11 @@ LABEL org.opencontainers.image.description="Command line client of ph-schematron
 LABEL org.opencontainers.image.url="https://github.com/phax/ph-schematron"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
-COPY target/ph-schematron-cli-*-shaded.jar /opt/ph-schematron/ph-schematron-cli.jar
+# The version to package - the JAR is always downloaded from the GitHub release, never taken from a local
+# build, so that no local files end up in the image
+ARG VERSION
+RUN test -n "$VERSION" || { echo "The build argument VERSION is required" >&2; exit 1; }
+ADD --chmod=0444 https://github.com/phax/ph-schematron/releases/download/ph-schematron-parent-pom-${VERSION}/ph-schematron-cli-${VERSION}-shaded.jar /opt/ph-schematron/ph-schematron-cli.jar
 
 # Mount the files to work on here, e.g. "-v $PWD:/data"
 WORKDIR /data
