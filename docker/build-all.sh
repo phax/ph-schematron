@@ -20,7 +20,13 @@
 # Run it from this directory, with "version" set to the released version. The Dockerfile downloads the
 # shaded JAR of that version from the GitHub release - a local build is never used.
 
-version=11.0.0
+# Usage: build-all.sh [version]
+#   version  The released version to build - default: 11.0.0
+if [ $# -gt 1 ]; then
+  echo "Usage: $0 [version]" >&2
+  exit 2
+fi
+version=${1:-11.0.0}
 
 #echo Docker login
 #echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
