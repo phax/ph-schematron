@@ -79,7 +79,7 @@ public final class SchematronEngineFactoryTest
     assertTrue (SchematronEngineFactory.isXsltCreating (ESchematronEngine.SCHXSLT2));
     assertFalse (SchematronEngineFactory.isXsltCreating (ESchematronEngine.XSLT_PREBUILT));
 
-    assertEquals ("'pure-xslt', 'iso-schematron', 'schxslt', 'schxslt-xslt1', 'schxslt2'",
+    assertEquals ("'pure-xslt', 'iso-schematron', 'schxslt-xslt1', 'schxslt', 'schxslt2'",
                   SchematronEngineFactory.getEngineIDsAsString (SchematronEngineFactory::isXsltCreating));
   }
 

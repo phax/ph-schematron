@@ -27,6 +27,7 @@ import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.CommonsHashSet;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.collection.commons.ICommonsSet;
+import com.helger.collection.helper.CollectionHelperExt;
 import com.helger.io.resource.ClassPathResource;
 import com.helger.io.resource.IReadableResource;
 import com.helger.schematron.ISchematronResource;
@@ -118,14 +119,16 @@ final class ComparedPipeline
                                                                  new CommonsHashSet <> ());
 
   /**
-   * The shared test files use the XSLT 2.0 query binding, so this pipeline has its own Schematron
-   * and XML files.
+   * The shared test files use the XSLT 2.0 query binding, so this pipeline uses the XSLT 1.0
+   * compatible copies of them with the query binding <code>xslt</code>, and its own samples.
    */
   static final ComparedPipeline SCHXSLT1_XSLT1 = new ComparedPipeline ("schxslt1-xslt1",
-                                                                       new CommonsArrayList <> (new ClassPathResource ("external/schxslt-xslt1/order.sch"),
-                                                                                                new ClassPathResource ("external/schxslt-xslt1/no-query-binding.sch")),
-                                                                       new CommonsArrayList <> (new ClassPathResource ("external/schxslt-xslt1/order-valid.xml"),
-                                                                                                new ClassPathResource ("external/schxslt-xslt1/order-invalid.xml")),
+                                                                       CollectionHelperExt.getConcatenatedList (new CommonsArrayList <> (new ClassPathResource ("external/schxslt-xslt1/order.sch"),
+                                                                                                                                       new ClassPathResource ("external/schxslt-xslt1/no-query-binding.sch")),
+                                                                                                               SchematronTestHelper.getAllValidSchematronXslt1Files ()),
+                                                                       CollectionHelperExt.getConcatenatedList (new CommonsArrayList <> (new ClassPathResource ("external/schxslt-xslt1/order-valid.xml"),
+                                                                                                                                       new ClassPathResource ("external/schxslt-xslt1/order-invalid.xml")),
+                                                                                                               VALID_XMLS),
                                                                        (r,
                                                                         p) -> SchematronProviderXSLTFromSchXslt_XSLT1.createSchematronXSLT (SchematronSchXslt_XSLT1Config.builder (r)
                                                                                                                                                                          .xsltProcessor (p)

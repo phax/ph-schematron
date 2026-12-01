@@ -100,6 +100,18 @@
             </configuration>
           </execution>
           <execution>
+            <id>sch-xslt1</id>
+            <goals>
+              <goal>generate-dirindex</goal>
+            </goals>
+            <configuration>
+              <sourceDirectory>${basedir}/src/main/resources/external/schxslt-xslt1/test-sch</sourceDirectory>
+              <filenameRegEx>.*\.sch</filenameRegEx>
+              <targetDirectory>external/schxslt-xslt1/test-sch</targetDirectory>
+              <targetFilename>dirindex.xml</targetFilename>
+            </configuration>
+          </execution>
+          <execution>
             <id>svrl</id>
             <goals>
               <goal>generate-dirindex</goal>

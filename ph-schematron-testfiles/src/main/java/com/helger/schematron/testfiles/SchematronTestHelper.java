@@ -45,12 +45,20 @@ import com.helger.xml.microdom.serialize.MicroReader;
 public final class SchematronTestHelper
 {
   private static final Logger LOGGER = LoggerFactory.getLogger (SchematronTestHelper.class);
+  private static final String BASE_PATH = "external/";
+  private static final String BASE_PATH_SCHXSLT_XSLT1 = "external/schxslt-xslt1/";
   private static final ICommonsList <SchematronTestFile> SCH = _readDirIndex (new ClassPathResource ("external/test-sch/dirindex.xml",
-                                                                                                     getCL ()));
+                                                                                                     getCL ()),
+                                                                              BASE_PATH);
+  private static final ICommonsList <SchematronTestFile> SCH_SCHXSLT_XSLT1 = _readDirIndex (new ClassPathResource ("external/schxslt-xslt1/test-sch/dirindex.xml",
+                                                                                                                   getCL ()),
+                                                                                            BASE_PATH_SCHXSLT_XSLT1);
   private static final ICommonsList <SchematronTestFile> SVRL = _readDirIndex (new ClassPathResource ("external/test-svrl/dirindex.xml",
-                                                                                                      getCL ()));
+                                                                                                      getCL ()),
+                                                                               BASE_PATH);
   private static final ICommonsList <SchematronTestFile> XML = _readDirIndex (new ClassPathResource ("external/test-xml/dirindex.xml",
-                                                                                                     getCL ()));
+                                                                                                     getCL ()),
+                                                                              BASE_PATH);
 
   public static @NonNull ClassLoader getCL ()
   {
@@ -58,7 +66,8 @@ public final class SchematronTestHelper
   }
 
   @NonNull
-  private static ICommonsList <SchematronTestFile> _readDirIndex (@NonNull final IReadableResource aRes)
+  private static ICommonsList <SchematronTestFile> _readDirIndex (@NonNull final IReadableResource aRes,
+                                                                  @NonNull final String sBasePath)
   {
     if (false)
       ClassPathHelper.getAllClassPathEntries ().forEach (x -> {
@@ -79,11 +88,11 @@ public final class SchematronTestHelper
     String sLastParentDirBaseName = null;
     for (final IMicroElement eItem : aDoc.getDocumentElement ().getAllChildElements ())
       if (eItem.getTagName ().equals ("directory"))
-        sLastParentDirBaseName = "external/" + eItem.getAttributeValue ("basename");
+        sLastParentDirBaseName = sBasePath + eItem.getAttributeValue ("basename");
       else
         if (eItem.getTagName ().equals ("file"))
           ret.add (new SchematronTestFile (sLastParentDirBaseName,
-                                           new ClassPathResource ("external/" + eItem.getAttributeValue ("name")),
+                                           new ClassPathResource (sBasePath + eItem.getAttributeValue ("name")),
                                            eItem.getAttributeValue ("basename")));
         else
           throw new IllegalArgumentException ("Cannot handle " + eItem);
@@ -100,6 +109,21 @@ public final class SchematronTestHelper
     return SCH.getAllMapped (aFile -> !aFile.getFileBaseName ().startsWith ("invalid") &&
                                       !aFile.getParentDirBaseName ().endsWith ("include"),
                              SchematronTestFile::getResource);
+  }
+
+  /**
+   * @return The copies of the valid Schematron test files that are compatible with XSLT 1.0, with
+   *         the query binding <code>xslt</code>, for the SchXslt 1 engine for XSLT 1. Below
+   *         <code>external/schxslt-xslt1/test-sch/</code>, with the same relative paths as the
+   *         originals.
+   */
+  @NonNull
+  @Nonempty
+  public static ICommonsList <IReadableResource> getAllValidSchematronXslt1Files ()
+  {
+    return SCH_SCHXSLT_XSLT1.getAllMapped (aFile -> !aFile.getFileBaseName ().startsWith ("invalid") &&
+                                                    !aFile.getParentDirBaseName ().endsWith ("include"),
+                                           SchematronTestFile::getResource);
   }
 
   @NonNull

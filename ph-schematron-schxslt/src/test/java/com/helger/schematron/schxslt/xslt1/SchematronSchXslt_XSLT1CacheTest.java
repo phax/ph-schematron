@@ -21,12 +21,15 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 import com.helger.io.resource.ClassPathResource;
+import com.helger.io.resource.IReadableResource;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
 import com.helger.schematron.testfiles.SchematronTestHelper;
+import com.helger.xml.transform.CollectingTransformErrorListener;
 
 /**
  * Test class for class {@link SchematronSchXslt_XSLT1Cache}.
@@ -70,5 +73,22 @@ public final class SchematronSchXslt_XSLT1CacheTest
                                                 .useCache (false)
                                                 .build ()
                                                 .isValidSchematron ());
+  }
+
+  @Test
+  public void testXSLTPreprocessor () throws Exception
+  {
+    for (final IReadableResource aRes : SchematronTestHelper.getAllValidSchematronXslt1Files ())
+    {
+      final CollectingTransformErrorListener aCEH = new CollectingTransformErrorListener ();
+      final ISchematronXSLTBasedProvider aPreprocessor = SchematronSchXslt_XSLT1Config.builder (aRes)
+                                                                                      .errorListener (aCEH)
+                                                                                      .build ()
+                                                                                      .compile ();
+      assertNotNull ("Failed to parse: " + aRes + " - " + aCEH.getErrorList (), aPreprocessor);
+      assertTrue (aRes.getPath (), aPreprocessor.isValidSchematron ());
+      // SchXslt creates an XSLT 1.0
+      assertEquals (aRes.getPath (), "1.0", aPreprocessor.getXSLTDocument ().getDocumentElement ().getAttribute ("version"));
+    }
   }
 }

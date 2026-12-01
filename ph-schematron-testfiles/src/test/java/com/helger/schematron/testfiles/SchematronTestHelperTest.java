@@ -16,7 +16,12 @@
  */
 package com.helger.schematron.testfiles;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
 import org.junit.Test;
+
+import com.helger.io.resource.IReadableResource;
 
 /**
  * Unit test class for class {@link SchematronTestHelper}.
@@ -35,5 +40,20 @@ public final class SchematronTestHelperTest
     SchematronTestHelper.getAllInvalidXMLFiles ();
     SchematronTestHelper.getAllValidSVRLFiles ();
     SchematronTestHelper.getAllInvalidSVRLFiles ();
+  }
+
+  @Test
+  public void testSchXsltXslt1Copies ()
+  {
+    // The copies exist and are a subset of the originals with the same relative paths
+    final var aOrigPaths = SchematronTestHelper.getAllValidSchematronFiles ().getAllMapped (IReadableResource::getPath);
+    final var aCopies = SchematronTestHelper.getAllValidSchematronXslt1Files ();
+    assertEquals (69, aCopies.size ());
+    for (final IReadableResource aCopy : aCopies)
+    {
+      assertTrue (aCopy.getPath (), aCopy.exists ());
+      assertTrue (aCopy.getPath (),
+                  aOrigPaths.contains (aCopy.getPath ().replace ("external/schxslt-xslt1/", "external/")));
+    }
   }
 }
