@@ -16,9 +16,9 @@
 # limitations under the License.
 #
 
-# Builds and pushes the Docker image of the command line client for amd64 and arm64.
-# Run it from this directory, with "version" set to the released version. The Dockerfile downloads the
-# shaded JAR of that version from the GitHub release - a local build is never used.
+# Builds the Docker image(s) of the ph-schematron command line client and pushes them. Run it from this directory.
+# Each image is built for linux/amd64 and linux/arm64 and tagged with $version and latest.
+# The Dockerfile downloads the released version from the GitHub release - a local build is never used.
 
 # Usage: build-all.sh [version]
 #   version  The released version to build - default: 11.0.0
