@@ -106,7 +106,8 @@ public class BenchmarkPureXsltVersion
 
   private static SchematronResourcePureXslt _build (final EPureXsltVersion eVersion)
   {
-    return SchematronResourcePureXslt.builderFromString (SCHEMATRON).xsltProcessor (SAXON)
+    return SchematronResourcePureXslt.builderFromString (SCHEMATRON)
+                                     .xsltProcessor (SAXON)
                                      .xsltVersion (eVersion)
                                      .errorHandler (new DoNothingPSErrorHandler ())
                                      .build ();
