@@ -16,6 +16,8 @@
  */
 package com.helger.schematron.api.xslt.processor;
 
+import java.time.OffsetDateTime;
+
 import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -61,7 +63,8 @@ public interface ISchematronXsltProcessor extends IHasID <String>
    *
    * @param bEnableTracing
    *        <code>true</code> if the stylesheets compiled with the factory must support per-template
-   *        telemetry (see {@link #installTemplateTelemetry(Transformer, ISchematronTemplateTelemetry)}).
+   *        telemetry (see
+   *        {@link #installTemplateTelemetry(Transformer, ISchematronTemplateTelemetry)}).
    * @return A new {@link TransformerFactory}. Never <code>null</code>.
    */
   @NonNull
@@ -136,14 +139,32 @@ public interface ISchematronXsltProcessor extends IHasID <String>
   void installTemplateTelemetry (@NonNull Transformer aTransformer, @NonNull ISchematronTemplateTelemetry aTelemetry);
 
   /**
-   * @return <code>true</code> if all extension functions of
-   *         {@link com.helger.schematron.api.xslt.CSchematronLocationFunctions} are available to the
-   *         stylesheets compiled by the factories of this processor, so that the pure XSLT engine
-   *         can compute the SVRL <code>location</code> with them. <code>false</code> by default.
+   * Set the value of <code>fn:current-dateTime()</code> (and so of <code>fn:current-date()</code>
+   * and <code>fn:current-time()</code>) for the transformation of a validation transformer. The
+   * offset of the value is also the implicit time zone of the transformation, which applies to all
+   * date and time values without a time zone (e.g. <code>xs:date('2026-12-03')</code>). Must be
+   * called on a new transformer, before the transformation.
+   *
+   * @param aTransformer
+   *        The validation transformer created by this processor. May not be <code>null</code>.
+   * @param aValue
+   *        The current date and time to use. May not be <code>null</code>.
+   * @throws TransformerException
+   *         If the value cannot be set on the transformer
+   * @throws UnsupportedOperationException
+   *         If this processor cannot set the current date and time (the default)
    * @since 11.1.0
    */
-  default boolean isAllLocationFunctionsAvailable ()
-  {
-    return false;
-  }
+  void setCurrentDateTime (@NonNull Transformer aTransformer,
+                           @NonNull OffsetDateTime aValue) throws TransformerException;
+
+  /**
+   * @return <code>true</code> if all extension functions of
+   *         {@link com.helger.schematron.api.xslt.CSchematronLocationFunctions} are available to
+   *         the stylesheets compiled by the factories of this processor, so that the pure XSLT
+   *         engine can compute the SVRL <code>location</code> with them. <code>false</code> by
+   *         default.
+   * @since 11.1.0
+   */
+  boolean isAllLocationFunctionsAvailable ();
 }

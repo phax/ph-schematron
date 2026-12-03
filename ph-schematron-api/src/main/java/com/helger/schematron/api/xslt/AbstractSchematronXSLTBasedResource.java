@@ -16,6 +16,7 @@
  */
 package com.helger.schematron.api.xslt;
 
+import java.time.Clock;
 import java.util.function.Consumer;
 
 import javax.xml.transform.ErrorListener;
@@ -90,6 +91,13 @@ public abstract class AbstractSchematronXSLTBasedResource <IMPLTYPE extends Abst
   protected boolean m_bValidateSVRL;
   // Per-rule execution timing (rule.duration) via the trace listener of the XSLT processor
   protected boolean m_bPerRuleExecutionTelemetry;
+  /**
+   * The clock for the current date and time of each validation, or <code>null</code> for the
+   * default of the XSLT processor. A setting of the execution, not of the compiled stylesheet.
+   *
+   * @since 11.1.0
+   */
+  protected Clock m_aClock;
   /**
    * Latched <code>true</code> the first time {@link #getXSLTProvider()} is called on this instance.
    * Used by {@link #checkNotCompiledYet()} so that compile-time setters fail fast post-compile,
@@ -396,6 +404,20 @@ public abstract class AbstractSchematronXSLTBasedResource <IMPLTYPE extends Abst
     return m_bValidateSVRL;
   }
 
+  /**
+   * @return The clock that gives the value of <code>fn:current-dateTime()</code> (and so of
+   *         <code>fn:current-date()</code> and <code>fn:current-time()</code>) for each validation,
+   *         or <code>null</code> if the XSLT processor uses the system clock and the default time
+   *         zone. The clock is read once per validation, and the offset of its time zone at that
+   *         instant is the implicit time zone of the transformation.
+   * @since 11.1.0
+   */
+  @Nullable
+  public final Clock getClock ()
+  {
+    return m_aClock;
+  }
+
   public final boolean isValidSchematron ()
   {
     final ISchematronXSLTBasedProvider aXSLTProvider = getXSLTProvider ();
@@ -412,7 +434,8 @@ public abstract class AbstractSchematronXSLTBasedResource <IMPLTYPE extends Abst
                                                 m_aCustomURIResolver,
                                                 m_aCustomParameters,
                                                 m_bValidateSVRL,
-                                                getEffectiveTemplateTelemetry ());
+                                                getEffectiveTemplateTelemetry (),
+                                                m_aClock);
   }
 
   @NonNull
@@ -452,7 +475,8 @@ public abstract class AbstractSchematronXSLTBasedResource <IMPLTYPE extends Abst
                                                     m_aCustomErrorListener,
                                                     m_aCustomURIResolver,
                                                     m_aCustomParameters,
-                                                    getEffectiveTemplateTelemetry ());
+                                                    getEffectiveTemplateTelemetry (),
+                                                    m_aClock);
   }
 
   @Nullable
@@ -583,6 +607,7 @@ public abstract class AbstractSchematronXSLTBasedResource <IMPLTYPE extends Abst
                             .append ("XSLTValidator", m_aSOVDeterminator)
                             .append ("ValidateSVRL", m_bValidateSVRL)
                             .append ("PerRuleExecutionTelemetry", m_bPerRuleExecutionTelemetry)
+                            .append ("Clock", m_aClock)
                             .getToString ();
   }
 }

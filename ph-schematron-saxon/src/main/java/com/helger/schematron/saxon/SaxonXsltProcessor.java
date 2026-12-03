@@ -16,6 +16,8 @@
  */
 package com.helger.schematron.saxon;
 
+import java.time.OffsetDateTime;
+
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
@@ -35,6 +37,7 @@ import com.helger.schematron.api.telemetry.SchematronTraceListener;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessorSpi;
 
 import net.sf.saxon.jaxp.TransformerImpl;
+import net.sf.saxon.value.DateTimeValue;
 
 /**
  * The Saxon implementation of the Schematron XSLT processor. It uses the factories of
@@ -101,6 +104,18 @@ public final class SaxonXsltProcessor implements ISchematronXsltProcessorSpi
                                         @NonNull final ISchematronTemplateTelemetry aTelemetry)
   {
     SaxonTraceListenerInstaller.install (aTransformer, new SchematronTraceListener (aTelemetry));
+  }
+
+  @Override
+  public void setCurrentDateTime (@NonNull final Transformer aTransformer,
+                                  @NonNull final OffsetDateTime aValue) throws TransformerException
+  {
+    if (!(aTransformer instanceof final TransformerImpl aSaxonTransformer))
+      throw new TransformerException ("Cannot set the current date and time: the transformer is not a Saxon transformer (was " +
+                                      aTransformer.getClass ().getName () +
+                                      ")");
+    // Saxon allows this only once per controller, so it must be a new transformer
+    aSaxonTransformer.getUnderlyingController ().setCurrentDateTime (DateTimeValue.fromOffsetDateTime (aValue));
   }
 
   @Override

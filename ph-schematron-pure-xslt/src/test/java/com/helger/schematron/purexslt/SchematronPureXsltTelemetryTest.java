@@ -87,7 +87,8 @@ public final class SchematronPureXsltTelemetryTest
                                                 null,
                                                 null,
                                                 false,
-                                                aConfig.getTelemetry ());
+                                                aConfig.getTelemetry (),
+                                                null);
   }
 
   @Test
@@ -115,8 +116,7 @@ public final class SchematronPureXsltTelemetryTest
   @Test
   public void testNoTelemetryProducesNoEvents () throws Exception
   {
-    final SchematronPureXsltConfig aConfig = SchematronPureXsltConfig.builder (VALID_SCHEMATRON)
-                                                                     .build ();
+    final SchematronPureXsltConfig aConfig = SchematronPureXsltConfig.builder (VALID_SCHEMATRON).build ();
 
     final Document aXMLDoc = DOMReader.readXMLDOM (VALID_XMLINSTANCE);
     assertNotNull (aXMLDoc);

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2014-2026 Philip Helger (www.helger.com)
+ * Copyright (C) 2026 Philip Helger (www.helger.com)
  * philip[at]helger[dot]com
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,6 +22,7 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -47,7 +48,8 @@ import com.helger.xml.serialize.read.DOMReader;
 
 /**
  * Checks that a DOM document passed to the pure XSLT engine is handed to the XSLT processor of the
- * class path (Saxon or phoxtrot, one per surefire execution) in its own tree model and not as a DOM.
+ * class path (Saxon or phoxtrot, one per surefire execution) in its own tree model and not as a
+ * DOM.
  *
  * @author Philip Helger
  */
@@ -106,6 +108,12 @@ public final class SchematronResourcePureXsltProcessorTreeTest
     public boolean isAllLocationFunctionsAvailable ()
     {
       return m_aDelegate.isAllLocationFunctionsAvailable ();
+    }
+
+    public void setCurrentDateTime (@NonNull final Transformer aTransformer,
+                                    @NonNull final OffsetDateTime aValue) throws TransformerException
+    {
+      m_aDelegate.setCurrentDateTime (aTransformer, aValue);
     }
 
     @NonNull

@@ -21,6 +21,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -45,8 +46,8 @@ import com.helger.schematron.svrl.jaxb.SchematronOutputType;
 import com.helger.xml.serialize.read.DOMReader;
 
 /**
- * Checks that a DOM document passed for validation is handed to the XSLT processor of the class path
- * (Saxon or phoxtrot, one per surefire execution) in its own tree model and not as a DOM.
+ * Checks that a DOM document passed for validation is handed to the XSLT processor of the class
+ * path (Saxon or phoxtrot, one per surefire execution) in its own tree model and not as a DOM.
  *
  * @author Philip Helger
  */
@@ -107,6 +108,12 @@ public final class SchematronResourceXSLTProcessorTreeTest
       return m_aDelegate.isAllLocationFunctionsAvailable ();
     }
 
+    public void setCurrentDateTime (@NonNull final Transformer aTransformer,
+                                    @NonNull final OffsetDateTime aValue) throws TransformerException
+    {
+      m_aDelegate.setCurrentDateTime (aTransformer, aValue);
+    }
+
     @NonNull
     Source getAndResetLastEffectiveSource ()
     {
@@ -165,12 +172,15 @@ public final class SchematronResourceXSLTProcessorTreeTest
     _assertProcessorTree (aProcessor);
 
     assertNotNull (SchematronXSLTValidator.applyToSVRL (aResource.getXSLTProvider (),
-                                                        aDoc,
+                                                        SchematronXSLTValidator.createSourceForNode (aResource.getXSLTProvider (),
+                                                                                                     aDoc,
+                                                                                                     null),
                                                         null,
                                                         null,
                                                         null,
+                                                        false,
                                                         null,
-                                                        false));
+                                                        null));
     _assertProcessorTree (aProcessor);
 
     // The document is parsed internally

@@ -22,6 +22,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.Locale;
 
 import javax.xml.transform.ErrorListener;
@@ -152,6 +153,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
   private final ErrorListener m_aErrorListener;
   private EPureXsltVersion m_eXsltVersion = EPureXsltVersion.DEFAULT;
   private boolean m_bForceCacheResult = DEFAULT_FORCE_CACHE_RESULT;
+  private final Clock m_aClock;
   // Status vars
   private PSSchema m_aSchema;
   private ISchematronXSLTBasedProvider m_aXSLTProvider;
@@ -181,6 +183,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
     m_aErrorListener = aBuilder.m_aErrorListener;
     m_eXsltVersion = aBuilder.m_eXsltVersion;
     m_bForceCacheResult = aBuilder.m_bForceCacheResult;
+    m_aClock = aBuilder.m_aClock;
   }
 
   /**
@@ -273,6 +276,20 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
   public final boolean isForceCacheResult ()
   {
     return m_bForceCacheResult;
+  }
+
+  /**
+   * @return The clock that gives the value of <code>fn:current-dateTime()</code> (and so of
+   *         <code>fn:current-date()</code> and <code>fn:current-time()</code>) for each validation,
+   *         or <code>null</code> if the XSLT processor uses the system clock and the default time
+   *         zone. The clock is read once per validation, and the offset of its time zone at that
+   *         instant is the implicit time zone of the transformation.
+   * @since 11.1.0
+   */
+  @Nullable
+  public final Clock getClock ()
+  {
+    return m_aClock;
   }
 
   /**
@@ -454,7 +471,8 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
                                                    m_aEffectiveURIResolver,
                                                    null,
                                                    false,
-                                                   null);
+                                                   null,
+                                                   m_aClock);
     }
     if (aSVRL == null)
     {
@@ -464,7 +482,8 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
                                                                            m_aErrorListener,
                                                                            m_aEffectiveURIResolver,
                                                                            null,
-                                                                           null);
+                                                                           null,
+                                                                           m_aClock);
       throw new IllegalStateException ("The XSLT transformation did not produce a parseable SVRL document:\n" +
                                        (aResultDoc == null ? "null"
                                                            : XMLWriter.getNodeAsString (aResultDoc,
@@ -770,6 +789,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
     private boolean m_bUseTelemetry;
     private boolean m_bPerAssertionResultTelemetry;
     private boolean m_bForceCacheResult = DEFAULT_FORCE_CACHE_RESULT;
+    private Clock m_aClock;
 
     Builder (@NonNull final IReadableResource aResource)
     {
@@ -929,6 +949,28 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
     public Builder forceCacheResult (final boolean b)
     {
       m_bForceCacheResult = b;
+      return this;
+    }
+
+    /**
+     * Set the clock that gives the value of <code>fn:current-dateTime()</code> (and so of
+     * <code>fn:current-date()</code> and <code>fn:current-time()</code>) for each validation. The
+     * clock is read once per validation, and the offset of its time zone at that instant is the
+     * implicit time zone of the transformation, which applies to all date and time values without a
+     * time zone. Use e.g. <code>Clock.system (ZoneId.of ("Asia/Riyadh"))</code> for the time zone of
+     * the rules, or <code>Clock.fixed (...)</code> for a fixed point in time. It is a setting of the
+     * execution, so it does not affect the compilation or the cache.
+     *
+     * @param a
+     *        The clock to use, or <code>null</code> for the default of the XSLT processor (the
+     *        system clock and the default time zone). Default is <code>null</code>.
+     * @return this for chaining
+     * @since 11.1.0
+     */
+    @NonNull
+    public Builder clock (@Nullable final Clock a)
+    {
+      m_aClock = a;
       return this;
     }
 

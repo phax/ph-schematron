@@ -55,6 +55,7 @@ public final class SchematronProviderXSLTPrebuildTest
                                                             null,
                                                             null,
                                                             null,
+                                                            null,
                                                             null));
 
     final Document aDoc = aProvider.getXSLTDocument ();

@@ -22,6 +22,7 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 
 import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Source;
@@ -103,6 +104,12 @@ public final class SchematronPureXsltCacheTest
     public boolean isAllLocationFunctionsAvailable ()
     {
       return m_aDelegate.isAllLocationFunctionsAvailable ();
+    }
+
+    public void setCurrentDateTime (@NonNull final Transformer aTransformer,
+                                    @NonNull final OffsetDateTime aValue) throws TransformerException
+    {
+      m_aDelegate.setCurrentDateTime (aTransformer, aValue);
     }
   }
 

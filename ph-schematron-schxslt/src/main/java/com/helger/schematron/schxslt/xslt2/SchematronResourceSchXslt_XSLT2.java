@@ -22,6 +22,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -107,6 +108,7 @@ public class SchematronResourceSchXslt_XSLT2 extends
     m_bForceCacheResult = aBuilder.m_bForceCacheResult;
     m_aCache = aBuilder.m_aCache;
     m_bPerRuleExecutionTelemetry = aBuilder.m_bPerRuleExecutionTelemetry;
+    m_aClock = aBuilder.m_aClock;
   }
 
   @Override
@@ -441,6 +443,7 @@ public class SchematronResourceSchXslt_XSLT2 extends
     private boolean m_bUseTelemetry;
     private boolean m_bPerAssertionResultTelemetry;
     private boolean m_bPerRuleExecutionTelemetry;
+    private Clock m_aClock;
     private SchematronSchXslt_XSLT2Cache m_aCache;
 
     Builder (@NonNull final IReadableResource aResource)
@@ -669,6 +672,28 @@ public class SchematronResourceSchXslt_XSLT2 extends
     public Builder perRuleExecutionTelemetry (final boolean b)
     {
       m_bPerRuleExecutionTelemetry = b;
+      return this;
+    }
+
+    /**
+     * Set the clock that gives the value of <code>fn:current-dateTime()</code> (and so of
+     * <code>fn:current-date()</code> and <code>fn:current-time()</code>) for each validation. The
+     * clock is read once per validation, and the offset of its time zone at that instant is the
+     * implicit time zone of the transformation, which applies to all date and time values without a
+     * time zone. Use e.g. <code>Clock.system (ZoneId.of ("Asia/Riyadh"))</code> for the time zone of
+     * the rules, or <code>Clock.fixed (...)</code> for a fixed point in time. It is a setting of the
+     * execution, so it does not affect the compilation or the cache.
+     *
+     * @param a
+     *        The clock to use, or <code>null</code> for the default of the XSLT processor (the
+     *        system clock and the default time zone). Default is <code>null</code>.
+     * @return this for chaining
+     * @since 11.1.0
+     */
+    @NonNull
+    public Builder clock (@Nullable final Clock a)
+    {
+      m_aClock = a;
       return this;
     }
 

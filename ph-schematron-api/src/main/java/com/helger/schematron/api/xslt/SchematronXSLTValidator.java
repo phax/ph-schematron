@@ -16,6 +16,8 @@
  */
 package com.helger.schematron.api.xslt;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.Locale;
 import java.util.Map;
 
@@ -238,8 +240,8 @@ public final class SchematronXSLTValidator
       throw new SAXNotRecognizedException (sName);
     }
 
-    public void setFeature (final String sName, final boolean bValue) throws SAXNotRecognizedException,
-                                                                      SAXNotSupportedException
+    public void setFeature (final String sName,
+                            final boolean bValue) throws SAXNotRecognizedException, SAXNotSupportedException
     {
       if (SAX_FEATURE_NAMESPACES.equals (sName) || SAX_FEATURE_NAMESPACE_PREFIXES.equals (sName))
       {
@@ -355,7 +357,8 @@ public final class SchematronXSLTValidator
                                                  @Nullable final ErrorListener aErrorListener,
                                                  @Nullable final URIResolver aURIResolver,
                                                  @Nullable final Map <String, ?> aParameters,
-                                                 @Nullable final ISchematronTemplateTelemetry aTelemetry) throws TransformerException
+                                                 @Nullable final ISchematronTemplateTelemetry aTelemetry,
+                                                 @Nullable final Clock aClock) throws TransformerException
   {
     if (aProvider == null || !aProvider.isValidSchematron ())
     {
@@ -368,8 +371,9 @@ public final class SchematronXSLTValidator
 
     if (LOGGER.isDebugEnabled ())
       LOGGER.debug ("Applying Schematron XSLT on XML instance" +
-                    (StringHelper.isNotEmpty (aSource.getSystemId ()) ? " with base URI '" + aSource.getSystemId () + "'"
-                                                                      : ""));
+                    (StringHelper.isNotEmpty (aSource.getSystemId ()) ? " with base URI '" +
+                                                                        aSource.getSystemId () +
+                                                                        "'" : ""));
 
     final Transformer aTransformer = aProvider.getXSLTTransformer ();
 
@@ -391,6 +395,15 @@ public final class SchematronXSLTValidator
 
     if (aTelemetry != null)
       aProvider.getXsltProcessor ().installTemplateTelemetry (aTransformer, aTelemetry);
+
+    if (aClock != null)
+    {
+      // "Now" is determined for every validation; the offset is the implicit time zone
+      final OffsetDateTime aNow = OffsetDateTime.now (aClock);
+      if (LOGGER.isDebugEnabled ())
+        LOGGER.debug ("Setting the current date and time of the XSLT to '" + aNow + "'");
+      aProvider.getXsltProcessor ().setCurrentDateTime (aTransformer, aNow);
+    }
 
     return aTransformer;
   }
@@ -415,6 +428,7 @@ public final class SchematronXSLTValidator
    *         If the XSLT transformation fails.
    */
   @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
   public static Document applyValidation (@Nullable final ISchematronXSLTBasedProvider aProvider,
                                           @NonNull final Source aSource,
                                           @Nullable final ErrorListener aErrorListener,
@@ -444,12 +458,54 @@ public final class SchematronXSLTValidator
    *        Optional XSLT parameters applied to the transformer.
    * @param aTelemetry
    *        Optional per-template telemetry callback. When non-<code>null</code>, it is installed on
-   *        the transformer by the XSLT processor of the provider for the duration of the
-   *        transform.
+   *        the transformer by the XSLT processor of the provider for the duration of the transform.
    * @return The SVRL DOM document or <code>null</code> if the provider is unusable.
    * @throws TransformerException
    *         If the XSLT transformation fails.
    * @since 10.0.0
+   */
+  @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
+  public static Document applyValidation (@Nullable final ISchematronXSLTBasedProvider aProvider,
+                                          @NonNull final Source aSource,
+                                          @Nullable final ErrorListener aErrorListener,
+                                          @Nullable final URIResolver aURIResolver,
+                                          @Nullable final Map <String, ?> aParameters,
+                                          @Nullable final ISchematronTemplateTelemetry aTelemetry) throws TransformerException
+  {
+    return applyValidation (aProvider, aSource, aErrorListener, aURIResolver, aParameters, aTelemetry, null);
+  }
+
+  /**
+   * Apply the compiled Schematron provider to the given XML source, optionally dispatching
+   * per-template events to the supplied telemetry callback and with the current date and time taken
+   * from the supplied clock.
+   *
+   * @param aProvider
+   *        The compiled provider. May be <code>null</code>; in that case a warning is logged and
+   *        <code>null</code> is returned.
+   * @param aSource
+   *        The XML source to validate. May not be <code>null</code>.
+   * @param aErrorListener
+   *        Optional transformer error listener. When <code>null</code>, a logging default is
+   *        installed.
+   * @param aURIResolver
+   *        Optional URI resolver applied to the transformer.
+   * @param aParameters
+   *        Optional XSLT parameters applied to the transformer.
+   * @param aTelemetry
+   *        Optional per-template telemetry callback. When non-<code>null</code>, it is installed on
+   *        the transformer by the XSLT processor of the provider for the duration of the transform.
+   * @param aClock
+   *        Optional clock for the value of <code>fn:current-dateTime()</code> of the validation. It
+   *        is read once per validation, and the offset of its time zone at that instant is the
+   *        implicit time zone of the transformation (see
+   *        {@link ISchematronXsltProcessor#setCurrentDateTime(Transformer, OffsetDateTime)}). When
+   *        <code>null</code>, the XSLT processor uses the system clock and the default time zone.
+   * @return The SVRL DOM document or <code>null</code> if the provider is unusable.
+   * @throws TransformerException
+   *         If the XSLT transformation fails.
+   * @since 11.1.0
    */
   @Nullable
   public static Document applyValidation (@Nullable final ISchematronXSLTBasedProvider aProvider,
@@ -457,7 +513,8 @@ public final class SchematronXSLTValidator
                                           @Nullable final ErrorListener aErrorListener,
                                           @Nullable final URIResolver aURIResolver,
                                           @Nullable final Map <String, ?> aParameters,
-                                          @Nullable final ISchematronTemplateTelemetry aTelemetry) throws TransformerException
+                                          @Nullable final ISchematronTemplateTelemetry aTelemetry,
+                                          @Nullable final Clock aClock) throws TransformerException
   {
     ValueEnforcer.notNull (aSource, "Source");
 
@@ -466,7 +523,8 @@ public final class SchematronXSLTValidator
                                                          aErrorListener,
                                                          aURIResolver,
                                                          aParameters,
-                                                         aTelemetry);
+                                                         aTelemetry,
+                                                         aClock);
     if (aTransformer == null)
       return null;
 
@@ -505,6 +563,7 @@ public final class SchematronXSLTValidator
    *         If the XSLT transformation fails.
    */
   @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
   public static Document applyValidation (@Nullable final ISchematronXSLTBasedProvider aProvider,
                                           @NonNull final Node aXMLNode,
                                           @Nullable final String sBaseURI,
@@ -541,6 +600,7 @@ public final class SchematronXSLTValidator
    * @since 10.0.0
    */
   @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
   public static Document applyValidation (@Nullable final ISchematronXSLTBasedProvider aProvider,
                                           @NonNull final Node aXMLNode,
                                           @Nullable final String sBaseURI,
@@ -577,8 +637,8 @@ public final class SchematronXSLTValidator
 
   /**
    * Apply validation and return the parsed SVRL object, optionally dispatching per-template events
-   * to the supplied telemetry callback. The created SVRL is read directly from the SAX events of the
-   * transformation, without building an SVRL DOM - unless debug mode or
+   * to the supplied telemetry callback. The created SVRL is read directly from the SAX events of
+   * the transformation, without building an SVRL DOM - unless debug mode or
    * {@link SchematronDebug#isShowCreatedSVRL()} is enabled, because the SVRL DOM is logged then.
    *
    * @param aProvider
@@ -605,6 +665,7 @@ public final class SchematronXSLTValidator
    * @since 11.0.0
    */
   @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
   public static SchematronOutputType applyToSVRL (@Nullable final ISchematronXSLTBasedProvider aProvider,
                                                   @NonNull final Source aSource,
                                                   @Nullable final ErrorListener aErrorListener,
@@ -613,13 +674,66 @@ public final class SchematronXSLTValidator
                                                   final boolean bValidateSVRL,
                                                   @Nullable final ISchematronTemplateTelemetry aTelemetry) throws TransformerException
   {
+    return applyToSVRL (aProvider, aSource, aErrorListener, aURIResolver, aParameters, bValidateSVRL, aTelemetry, null);
+  }
+
+  /**
+   * Apply validation and return the parsed SVRL object, optionally dispatching per-template events
+   * to the supplied telemetry callback and with the current date and time taken from the supplied
+   * clock. See
+   * {@link #applyToSVRL(ISchematronXSLTBasedProvider, Source, ErrorListener, URIResolver, Map, boolean, ISchematronTemplateTelemetry)}.
+   *
+   * @param aProvider
+   *        The compiled provider. May be <code>null</code>; in that case a warning is logged and
+   *        <code>null</code> is returned.
+   * @param aSource
+   *        The XML source to validate. May not be <code>null</code>.
+   * @param aErrorListener
+   *        Optional transformer error listener. When <code>null</code>, a logging default is
+   *        installed.
+   * @param aURIResolver
+   *        Optional URI resolver applied to the transformer.
+   * @param aParameters
+   *        Optional XSLT parameters applied to the transformer.
+   * @param bValidateSVRL
+   *        If <code>true</code>, the produced SVRL is validated against the SVRL XML Schema while
+   *        unmarshalling.
+   * @param aTelemetry
+   *        Optional per-template telemetry callback.
+   * @param aClock
+   *        Optional clock for the value of <code>fn:current-dateTime()</code> of the validation. It
+   *        is read once per validation, and the offset of its time zone at that instant is the
+   *        implicit time zone of the transformation (see
+   *        {@link ISchematronXsltProcessor#setCurrentDateTime(Transformer, OffsetDateTime)}). When
+   *        <code>null</code>, the XSLT processor uses the system clock and the default time zone.
+   * @return The parsed SVRL object, or <code>null</code> if validation could not be applied or the
+   *         SVRL could not be read.
+   * @throws TransformerException
+   *         If the XSLT transformation fails.
+   * @since 11.1.0
+   */
+  @Nullable
+  public static SchematronOutputType applyToSVRL (@Nullable final ISchematronXSLTBasedProvider aProvider,
+                                                  @NonNull final Source aSource,
+                                                  @Nullable final ErrorListener aErrorListener,
+                                                  @Nullable final URIResolver aURIResolver,
+                                                  @Nullable final Map <String, ?> aParameters,
+                                                  final boolean bValidateSVRL,
+                                                  @Nullable final ISchematronTemplateTelemetry aTelemetry,
+                                                  @Nullable final Clock aClock) throws TransformerException
+  {
     ValueEnforcer.notNull (aSource, "Source");
 
     if (GlobalDebug.isDebugMode () || SchematronDebug.isShowCreatedSVRL ())
     {
       // The SVRL DOM is needed for logging
-      return _readSVRL (applyValidation (aProvider, aSource, aErrorListener, aURIResolver, aParameters, aTelemetry),
-                        bValidateSVRL);
+      return _readSVRL (applyValidation (aProvider,
+                                         aSource,
+                                         aErrorListener,
+                                         aURIResolver,
+                                         aParameters,
+                                         aTelemetry,
+                                         aClock), bValidateSVRL);
     }
 
     final Transformer aTransformer = _createTransformer (aProvider,
@@ -627,7 +741,8 @@ public final class SchematronXSLTValidator
                                                          aErrorListener,
                                                          aURIResolver,
                                                          aParameters,
-                                                         aTelemetry);
+                                                         aTelemetry,
+                                                         aClock);
     if (aTransformer == null)
       return null;
 
@@ -672,6 +787,7 @@ public final class SchematronXSLTValidator
    *         If the XSLT transformation fails.
    */
   @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
   public static SchematronOutputType applyToSVRL (@Nullable final ISchematronXSLTBasedProvider aProvider,
                                                   @NonNull final Node aXMLNode,
                                                   @Nullable final String sBaseURI,
@@ -713,6 +829,7 @@ public final class SchematronXSLTValidator
    * @since 10.0.0
    */
   @Nullable
+  @Deprecated (forRemoval = true, since = "11.1.0")
   public static SchematronOutputType applyToSVRL (@Nullable final ISchematronXSLTBasedProvider aProvider,
                                                   @NonNull final Node aXMLNode,
                                                   @Nullable final String sBaseURI,

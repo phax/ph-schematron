@@ -16,8 +16,11 @@
  */
 package com.helger.schematron.phoxtrot;
 
+import java.time.OffsetDateTime;
+
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 
 import org.jspecify.annotations.NonNull;
@@ -98,6 +101,22 @@ public final class PhoxtrotXsltProcessor implements ISchematronXsltProcessorSpi
       LOGGER.warn ("Cannot install the phoxtrot trace listener: transformer is not a PhoxtrotTransformer (was " +
                    aTransformer.getClass ().getName () +
                    "); template telemetry will not be emitted.");
+  }
+
+  @Override
+  public void setCurrentDateTime (@NonNull final Transformer aTransformer,
+                                  @NonNull final OffsetDateTime aValue) throws TransformerException
+  {
+    if (!(aTransformer instanceof final PhoxtrotTransformer aPhoxtrotTransformer))
+      throw new TransformerException ("Cannot set the current date and time: the transformer is not a PhoxtrotTransformer (was " +
+                                      aTransformer.getClass ().getName () +
+                                      ")");
+    aPhoxtrotTransformer.setCurrentDateTime (aValue);
+  }
+
+  public boolean isAllLocationFunctionsAvailable ()
+  {
+    return false;
   }
 
   @Override

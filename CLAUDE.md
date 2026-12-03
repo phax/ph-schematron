@@ -49,6 +49,12 @@ phoxtrot: `XdmSource`). Only a plain `DOMSource` passed to the `Source` methods 
 and the pure XPath engine with a custom validation handler without `copyDomToSaxonTree` keep the DOM.
 `SchematronResourceXSLTProcessorTreeTest` and `SchematronResourcePureXsltProcessorTreeTest` check this on both processors.
 
+Current date and time (since 11.1.0, phive#44): the XSLT based resources and `SchematronResourcePureXslt` take an
+optional `java.time.Clock` (builder `clock`). `SchematronXSLTValidator` reads it once per validation and applies it to
+the new transformer via `ISchematronXsltProcessor.setCurrentDateTime` (Saxon allows it only once per controller); its
+offset is the implicit time zone. It is an execution setting: never part of a `*Config` or a cache key. The pure XPath
+engine has no clock. `SchematronAllEnginesCurrentDateTimeTest` (it) checks it on both processors.
+
 Public API entry points users see first: `SchematronResourceSCH`, `SchematronResourceXSLT`, `SchematronResourcePure`, `SchematronResourceSchXslt`.
 
 ## Build & Test
