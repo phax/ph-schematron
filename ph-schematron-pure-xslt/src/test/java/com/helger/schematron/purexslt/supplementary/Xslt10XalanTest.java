@@ -38,15 +38,15 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 import com.helger.io.resource.FileSystemResource;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.exchange.PSReader;
 import com.helger.schematron.model.PSSchema;
-import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
 import com.helger.schematron.purexslt.xslt.PureXsltStylesheetGenerator;
 import com.helger.schematron.svrl.CSVRL;
 import com.helger.xml.serialize.write.XMLWriter;
 
 /**
- * Runs a generated {@link EPureXsltVersion#XSLT_1_0} stylesheet through the XSLT&nbsp;1.0 processor
+ * Runs a generated {@link EXsltVersion#XSLT_1_0} stylesheet through the XSLT&nbsp;1.0 processor
  * bundled in the Java runtime (XSLTC-based Xalan), i.e. a genuine 1.0 engine rather than Saxon in
  * backwards-compatibility mode. This verifies that the generated scaffolding - in particular the
  * recursive {@code phsch-path} mode templates that stand in for {@code fn:path()} - is truly
@@ -67,7 +67,7 @@ public final class Xslt10XalanTest
   {
     final PSSchema aSchema = new PSReader (new FileSystemResource (aSch)).readSchema ();
     assertNotNull (aSchema);
-    final Document aXslt = PureXsltStylesheetGenerator.generate (aSchema, null, EPureXsltVersion.XSLT_1_0);
+    final Document aXslt = PureXsltStylesheetGenerator.generate (aSchema, null, EXsltVersion.XSLT_1_0);
     LOGGER.info ("Generated XSLT 1.0:\n" + XMLWriter.getNodeAsString (aXslt));
 
     // Force the JDK-bundled Xalan/XSLTC, NOT Saxon

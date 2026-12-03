@@ -20,7 +20,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.annotation.Nonempty;
-import com.helger.annotation.misc.ChangeNextMajorRelease;
 import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
 import com.helger.schematron.EXsltVersion;
@@ -43,8 +42,9 @@ import com.helger.schematron.EXsltVersion;
  * @author Philip Helger
  * @since 10.0.0
  * @see EXsltVersion
+ * @deprecated since 11.1.1 - use the general {@link EXsltVersion} of ph-schematron-api instead.
  */
-@ChangeNextMajorRelease ("Replace with the general EXsltVersion of ph-schematron-api")
+@Deprecated (forRemoval = true, since = "11.1.1")
 public enum EPureXsltVersion implements IHasID <String>
 {
   XSLT_1_0 ("1.0"),

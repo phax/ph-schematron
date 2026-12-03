@@ -34,6 +34,7 @@ import com.helger.io.resource.ClassPathResource;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.io.resource.IReadableResource;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.SchematronException;
 import com.helger.schematron.errorhandler.IPSErrorHandler;
 import com.helger.schematron.errorhandler.LoggingPSErrorHandler;
@@ -68,7 +69,7 @@ public final class SchematronToXsltConverter
   private PSSchema m_aSchema;
   private IPSErrorHandler m_aErrorHandler = new LoggingPSErrorHandler ();
   private String m_sPhase;
-  private EPureXsltVersion m_eVersion = EPureXsltVersion.DEFAULT;
+  private EXsltVersion m_eVersion = EXsltVersion.DEFAULT;
   private boolean m_bPreprocess = true;
   private XMLWriterSettings m_aWriterSettings;
 
@@ -119,18 +120,36 @@ public final class SchematronToXsltConverter
 
   /**
    * Set the XSLT language version written on the generated {@code xsl:stylesheet/@version}
-   * attribute. Default is {@link EPureXsltVersion#DEFAULT}.
+   * attribute. Default is {@link EXsltVersion#DEFAULT}.
    *
    * @param eVersion
    *        The version. May not be <code>null</code>.
    * @return this
+   * @since 11.1.1
    */
   @NonNull
-  public SchematronToXsltConverter setXsltVersion (@NonNull final EPureXsltVersion eVersion)
+  public SchematronToXsltConverter setXsltVersion (@NonNull final EXsltVersion eVersion)
   {
     ValueEnforcer.notNull (eVersion, "XsltVersion");
     m_eVersion = eVersion;
     return this;
+  }
+
+  /**
+   * Set the XSLT language version written on the generated {@code xsl:stylesheet/@version}
+   * attribute.
+   *
+   * @param eVersion
+   *        The version. May not be <code>null</code>.
+   * @return this
+   * @deprecated since 11.1.1 - use {@link #setXsltVersion(EXsltVersion)} instead.
+   */
+  @NonNull
+  @Deprecated (forRemoval = true, since = "11.1.1")
+  public SchematronToXsltConverter setXsltVersion (@NonNull final EPureXsltVersion eVersion)
+  {
+    ValueEnforcer.notNull (eVersion, "XsltVersion");
+    return setXsltVersion (eVersion.getXsltVersion ());
   }
 
   /**

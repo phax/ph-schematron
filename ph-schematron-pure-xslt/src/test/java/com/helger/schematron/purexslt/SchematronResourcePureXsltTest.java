@@ -34,7 +34,7 @@ import com.helger.base.state.EValidity;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.io.resource.FileSystemResource;
-import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.svrl.SVRLMarshaller;
 import com.helger.schematron.svrl.jaxb.ActivePattern;
 import com.helger.schematron.svrl.jaxb.DiagnosticReference;
@@ -380,9 +380,9 @@ public final class SchematronResourcePureXsltTest
     final File aSch = new File ("src/test/resources/external/issues/github137/schematron.sch");
     final File aXML = new File ("src/test/resources/external/issues/github137/test.xml");
     final SchematronResourcePureXslt aRes = SchematronResourcePureXslt.builderFromFile (aSch)
-                                                                      .xsltVersion (EPureXsltVersion.XSLT_2_0)
+                                                                      .xsltVersion (EXsltVersion.XSLT_2_0)
                                                                       .build ();
-    assertEquals (EPureXsltVersion.XSLT_2_0, aRes.getXsltVersion ());
+    assertEquals (EXsltVersion.XSLT_2_0, aRes.getGeneralXsltVersion ());
     assertTrue ("Schematron should be readable", aRes.isValidSchematron ());
 
     final SchematronOutputType aSVRL = aRes.applySchematronValidationToSVRL (new FileSystemResource (aXML));
@@ -405,9 +405,9 @@ public final class SchematronResourcePureXsltTest
     final File aSch = new File ("src/test/resources/external/issues/github137/schematron.sch");
     final File aXML = new File ("src/test/resources/external/issues/github137/test.xml");
     final SchematronResourcePureXslt aRes = SchematronResourcePureXslt.builderFromFile (aSch)
-                                                                      .xsltVersion (EPureXsltVersion.XSLT_1_0)
+                                                                      .xsltVersion (EXsltVersion.XSLT_1_0)
                                                                       .build ();
-    assertEquals (EPureXsltVersion.XSLT_1_0, aRes.getXsltVersion ());
+    assertEquals (EXsltVersion.XSLT_1_0, aRes.getGeneralXsltVersion ());
     assertTrue ("Schematron should be readable", aRes.isValidSchematron ());
 
     final SchematronOutputType aSVRL = aRes.applySchematronValidationToSVRL (new FileSystemResource (aXML));
@@ -491,13 +491,13 @@ public final class SchematronResourcePureXsltTest
           </sch:pattern>
         </sch:schema>""";
     final Document aDoc = DOMReader.readXMLDOM ("<root><item/></root>");
-    for (final EPureXsltVersion eVersion : EPureXsltVersion.values ())
+    for (final EXsltVersion eVersion : EXsltVersion.values ())
     {
       final SchematronResourcePureXslt aRes = SchematronResourcePureXslt.builderFromString (sSch)
                                                                         .xsltVersion (eVersion)
                                                                         .build ();
       // XSLT 1.0 has no function for the document URI
-      final String sExpectedDocuments = eVersion == EPureXsltVersion.XSLT_1_0 ? null : "urn:test";
+      final String sExpectedDocuments = eVersion == EXsltVersion.XSLT_1_0 ? null : "urn:test";
 
       SchematronOutputType aSVRL = aRes.applySchematronValidationToSVRL (aDoc, "urn:test");
       assertNotNull (aSVRL);

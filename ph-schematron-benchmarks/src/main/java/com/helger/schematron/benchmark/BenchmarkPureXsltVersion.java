@@ -34,16 +34,16 @@ import org.openjdk.jmh.infra.Blackhole;
 
 import com.helger.annotation.concurrent.NotThreadSafe;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.errorhandler.DoNothingPSErrorHandler;
 import com.helger.schematron.purexslt.SchematronResourcePureXslt;
-import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
 import com.helger.schematron.saxon.SaxonXsltProcessor;
 
 /**
  * Compares the three XSLT language versions that {@link SchematronResourcePureXslt} can emit on the
- * generated {@code xsl:stylesheet/@version} attribute: {@link EPureXsltVersion#XSLT_1_0},
- * {@link EPureXsltVersion#XSLT_2_0} and {@link EPureXsltVersion#XSLT_3_0}. Lower versions require
+ * generated {@code xsl:stylesheet/@version} attribute: {@link EXsltVersion#XSLT_1_0},
+ * {@link EXsltVersion#XSLT_2_0} and {@link EXsltVersion#XSLT_3_0}. Lower versions require
  * conformant fallbacks for the SVRL {@code location} computation (a recursive {@code phsch-path}
  * mode for 1.0, an {@code xsl:function} for 2.0) instead of the 3.0 {@code fn:path()}, so the cost
  * of that scaffolding is what this benchmark isolates. The same XPath-1.0-compatible schema is used
@@ -104,7 +104,7 @@ public class BenchmarkPureXsltVersion
   private SchematronResourcePureXslt m_aWarm20;
   private SchematronResourcePureXslt m_aWarm30;
 
-  private static SchematronResourcePureXslt _build (final EPureXsltVersion eVersion)
+  private static SchematronResourcePureXslt _build (final EXsltVersion eVersion)
   {
     return SchematronResourcePureXslt.builderFromString (SCHEMATRON)
                                      .xsltProcessor (SAXON)
@@ -118,9 +118,9 @@ public class BenchmarkPureXsltVersion
   {
     m_aXml = new ReadableResourceByteArray (XMLINSTANCE.getBytes (StandardCharsets.UTF_8));
 
-    m_aWarm10 = _build (EPureXsltVersion.XSLT_1_0);
-    m_aWarm20 = _build (EPureXsltVersion.XSLT_2_0);
-    m_aWarm30 = _build (EPureXsltVersion.XSLT_3_0);
+    m_aWarm10 = _build (EXsltVersion.XSLT_1_0);
+    m_aWarm20 = _build (EXsltVersion.XSLT_2_0);
+    m_aWarm30 = _build (EXsltVersion.XSLT_3_0);
     // Force one validation to materialize the cached XSLT before the timed loop starts
     m_aWarm10.getSchematronValidity (m_aXml);
     m_aWarm20.getSchematronValidity (m_aXml);
@@ -132,19 +132,19 @@ public class BenchmarkPureXsltVersion
   @Benchmark
   public void cold10 (final Blackhole bh) throws Exception
   {
-    bh.consume (_build (EPureXsltVersion.XSLT_1_0).getSchematronValidity (m_aXml));
+    bh.consume (_build (EXsltVersion.XSLT_1_0).getSchematronValidity (m_aXml));
   }
 
   @Benchmark
   public void cold20 (final Blackhole bh) throws Exception
   {
-    bh.consume (_build (EPureXsltVersion.XSLT_2_0).getSchematronValidity (m_aXml));
+    bh.consume (_build (EXsltVersion.XSLT_2_0).getSchematronValidity (m_aXml));
   }
 
   @Benchmark
   public void cold30 (final Blackhole bh) throws Exception
   {
-    bh.consume (_build (EPureXsltVersion.XSLT_3_0).getSchematronValidity (m_aXml));
+    bh.consume (_build (EXsltVersion.XSLT_3_0).getSchematronValidity (m_aXml));
   }
 
   // ---- warm (compile happens once, only per-document validation is measured) ----

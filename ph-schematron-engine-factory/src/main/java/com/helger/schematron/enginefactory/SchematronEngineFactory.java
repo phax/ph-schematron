@@ -33,13 +33,13 @@ import com.helger.base.string.StringImplode;
 import com.helger.collection.commons.ICommonsOrderedMap;
 import com.helger.io.resource.IReadableResource;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.SchematronException;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
 import com.helger.schematron.errorhandler.CollectingPSErrorHandler;
 import com.helger.schematron.pure.SchematronResourcePureXPath;
 import com.helger.schematron.purexslt.SchematronResourcePureXslt;
-import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
 import com.helger.schematron.purexslt.xslt.SchematronToXsltConverter;
 import com.helger.schematron.sch.SchematronProviderXSLTFromSCH;
 import com.helger.schematron.sch.SchematronResourceSCH;
@@ -339,7 +339,7 @@ public final class SchematronEngineFactory
         // generator; the phase is honoured
         yield SchematronToXsltConverter.fromResource (aSchematronResource)
                                        .setPhase (aSettings.getPhase ())
-                                       .setXsltVersion (EPureXsltVersion.DEFAULT)
+                                       .setXsltVersion (EXsltVersion.DEFAULT)
                                        .getAsDocument ();
       }
       default -> throw new SchematronToolException ("The Schematron engine '" +

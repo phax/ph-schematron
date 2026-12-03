@@ -38,12 +38,12 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.telemetry.ISchematronTemplateTelemetry;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
 import com.helger.schematron.errorhandler.LoggingPSErrorHandler;
-import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
 import com.helger.xml.serialize.read.DOMReader;
 import com.helger.xml.transform.DoNothingTransformErrorListener;
 
@@ -129,7 +129,7 @@ public final class SchematronPureXsltCacheTest
   {
     final SchematronPureXsltConfig aConfig = SchematronPureXsltConfig.builder (aRes)
                                                                      .phase (sPhase)
-                                                                     .xsltVersion (EPureXsltVersion.DEFAULT)
+                                                                     .xsltVersion (EXsltVersion.DEFAULT)
                                                                      .xsltProcessor (aXsltProcessor)
                                                                      .errorHandler (new LoggingPSErrorHandler ())
                                                                      .forceCacheResult (true)
@@ -141,7 +141,7 @@ public final class SchematronPureXsltCacheTest
                                                                  final ErrorListener aErrorListener) throws Exception
   {
     final SchematronPureXsltConfig aConfig = SchematronPureXsltConfig.builder (aRes)
-                                                                     .xsltVersion (EPureXsltVersion.DEFAULT)
+                                                                     .xsltVersion (EXsltVersion.DEFAULT)
                                                                      .errorListener (aErrorListener)
                                                                      .errorHandler (new LoggingPSErrorHandler ())
                                                                      .build ();

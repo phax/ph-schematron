@@ -39,6 +39,7 @@ import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.io.resource.inmemory.ReadableResourceString;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.exchange.PSReader;
 import com.helger.schematron.model.PSSchema;
 import com.helger.schematron.saxon.SaxonLocationFunctions;
@@ -130,7 +131,7 @@ public final class PureXsltStylesheetGeneratorTest
   @Test
   public void testGenerateXslt30UsesFnPath () throws Exception
   {
-    final Document aDoc = PureXsltStylesheetGenerator.generate (_readGithub137 (), null, EPureXsltVersion.XSLT_3_0);
+    final Document aDoc = PureXsltStylesheetGenerator.generate (_readGithub137 (), null, EXsltVersion.XSLT_3_0);
     assertNotNull (aDoc);
 
     final Element aStylesheet = aDoc.getDocumentElement ();
@@ -144,7 +145,7 @@ public final class PureXsltStylesheetGeneratorTest
   @Test
   public void testGenerateXslt20EmitsPathHelper () throws Exception
   {
-    final Document aDoc = PureXsltStylesheetGenerator.generate (_readGithub137 (), null, EPureXsltVersion.XSLT_2_0);
+    final Document aDoc = PureXsltStylesheetGenerator.generate (_readGithub137 (), null, EXsltVersion.XSLT_2_0);
     assertNotNull (aDoc);
     LOGGER.info ("Generated XSLT 2.0 for github137:\n" +
                  XMLWriter.getNodeAsString (aDoc, new XMLWriterSettings ().setUseExistingNamespaceDeclarations (true)));
@@ -165,7 +166,7 @@ public final class PureXsltStylesheetGeneratorTest
   @Test
   public void testGenerateXslt10EmitsPathModeTemplates () throws Exception
   {
-    final Document aDoc = PureXsltStylesheetGenerator.generate (_readGithub137 (), null, EPureXsltVersion.XSLT_1_0);
+    final Document aDoc = PureXsltStylesheetGenerator.generate (_readGithub137 (), null, EXsltVersion.XSLT_1_0);
     assertNotNull (aDoc);
     LOGGER.info ("Generated XSLT 1.0 for github137:\n" +
                  XMLWriter.getNodeAsString (aDoc, new XMLWriterSettings ().setUseExistingNamespaceDeclarations (true)));
@@ -209,7 +210,7 @@ public final class PureXsltStylesheetGeneratorTest
 
   @NonNull
   private static ICommonsList <String> _getLocations (@NonNull final PSSchema aSchema,
-                                                       @NonNull final EPureXsltVersion eVersion,
+                                                       @NonNull final EXsltVersion eVersion,
                                                        final boolean bNativeLocation) throws Exception
   {
     final Processor aProcessor = SchematronProcessorFactory.getDefault ();
@@ -232,7 +233,7 @@ public final class PureXsltStylesheetGeneratorTest
   public void testNativeLocationEqualsPortable () throws Exception
   {
     final PSSchema aSchema = new PSReader (new ReadableResourceString (SCH, StandardCharsets.UTF_8)).readSchema ();
-    for (final EPureXsltVersion eVersion : EPureXsltVersion.values ())
+    for (final EXsltVersion eVersion : EXsltVersion.values ())
     {
       final ICommonsList <String> aPortable = _getLocations (aSchema, eVersion, false);
       final ICommonsList <String> aNative = _getLocations (aSchema, eVersion, true);

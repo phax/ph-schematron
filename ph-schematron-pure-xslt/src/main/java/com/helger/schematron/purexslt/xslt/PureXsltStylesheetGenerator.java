@@ -35,6 +35,7 @@ import com.helger.collection.commons.ICommonsMap;
 import com.helger.collection.commons.ICommonsSet;
 import com.helger.schematron.CSchematron;
 import com.helger.schematron.CSchematronVersion;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.CSchematronLocationFunctions;
 import com.helger.schematron.model.PSActive;
 import com.helger.schematron.model.PSAssertReport;
@@ -118,7 +119,7 @@ public final class PureXsltStylesheetGenerator
   {}
 
   /**
-   * Generate a stylesheet at the default XSLT version ({@link EPureXsltVersion#DEFAULT}) from the
+   * Generate a stylesheet at the default XSLT version ({@link EXsltVersion#DEFAULT}) from the
    * passed Schematron schema, processing all patterns.
    *
    * @param aSchema
@@ -128,11 +129,11 @@ public final class PureXsltStylesheetGenerator
   @NonNull
   public static Document generate (@NonNull final PSSchema aSchema)
   {
-    return generate (aSchema, null, EPureXsltVersion.DEFAULT);
+    return generate (aSchema, null, EXsltVersion.DEFAULT);
   }
 
   /**
-   * Generate a stylesheet at the default XSLT version ({@link EPureXsltVersion#DEFAULT}) from the
+   * Generate a stylesheet at the default XSLT version ({@link EXsltVersion#DEFAULT}) from the
    * passed Schematron schema, restricted to the patterns activated by the named phase.
    *
    * @param aSchema
@@ -146,7 +147,7 @@ public final class PureXsltStylesheetGenerator
   @NonNull
   public static Document generate (@NonNull final PSSchema aSchema, @Nullable final String sPhase)
   {
-    return generate (aSchema, sPhase, EPureXsltVersion.DEFAULT);
+    return generate (aSchema, sPhase, EXsltVersion.DEFAULT);
   }
 
   /**
@@ -374,7 +375,7 @@ public final class PureXsltStylesheetGenerator
                                            @NonNull final PSSchema aSchema,
                                            @NonNull final ICommonsList <PSPattern> aActivePatterns,
                                            @Nullable final String sResolvedPhase,
-                                           @NonNull final EPureXsltVersion eVersion)
+                                           @NonNull final EXsltVersion eVersion)
   {
     final Element aTemplate = _addXsltChild (aStylesheet, "template");
     aTemplate.setAttribute ("match", "/");
@@ -406,7 +407,7 @@ public final class PureXsltStylesheetGenerator
         aActive.setAttribute ("role", _escapeAttrValue (aPattern.getRole ()));
       // The URI of the validated document, like the ISO Schematron XSLT and SchXslt do. XSLT 1.0 has
       // no function for it.
-      if (!eVersion.isLT (EPureXsltVersion.XSLT_2_0))
+      if (!eVersion.isLT (EXsltVersion.XSLT_2_0))
       {
         final Element aDocIf = _addXsltChild (aActive, "if");
         aDocIf.setAttribute ("test", DOCUMENTS_SELECT);
@@ -903,10 +904,10 @@ public final class PureXsltStylesheetGenerator
    *         {@code xsl:function} - i.e. XSLT&nbsp;2.x, where {@code fn:path()} is not available but
    *         {@code xsl:function} is.
    */
-  private static boolean _needsPathFunction (@NonNull final EPureXsltVersion eVersion)
+  private static boolean _needsPathFunction (@NonNull final EXsltVersion eVersion)
   {
     // fn:path() is XPath 3.0; xsl:function is XSLT 2.0. Only the [2.0, 3.0) range needs the helper.
-    return eVersion == EPureXsltVersion.XSLT_2_0;
+    return eVersion == EXsltVersion.XSLT_2_0;
   }
 
   /**
@@ -916,9 +917,9 @@ public final class PureXsltStylesheetGenerator
    *         templates - i.e. XSLT&nbsp;1.x, where neither {@code fn:path()} nor
    *         {@code xsl:function} is available.
    */
-  private static boolean _needsPathMode (@NonNull final EPureXsltVersion eVersion)
+  private static boolean _needsPathMode (@NonNull final EXsltVersion eVersion)
   {
-    return eVersion == EPureXsltVersion.XSLT_1_0;
+    return eVersion == EXsltVersion.XSLT_1_0;
   }
 
   /**
@@ -934,10 +935,10 @@ public final class PureXsltStylesheetGenerator
    *         {@link #_appendAssertReport}).
    */
   @Nullable
-  private static String _getLocationAttrValue (@NonNull final EPureXsltVersion eVersion,
+  private static String _getLocationAttrValue (@NonNull final EXsltVersion eVersion,
                                                final boolean bNativeLocation)
   {
-    if (!eVersion.isLT (EPureXsltVersion.XSLT_3_0))
+    if (!eVersion.isLT (EXsltVersion.XSLT_3_0))
       return bNativeLocation ? "{" + PATH_FUNC_PREFIX + ":" + CSchematronLocationFunctions.LOCAL_NAME_FN_PATH + "(.)}"
                              : "{path(.)}";
     if (_needsPathFunction (eVersion))
@@ -1068,12 +1069,12 @@ public final class PureXsltStylesheetGenerator
    *        {@link com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor#isAllLocationFunctionsAvailable()}). Use
    *        <code>false</code> for a portable stylesheet.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
-   * @since 11.0.0
+   * @since 11.1.1
    */
   @NonNull
   public static Document generate (@NonNull final PSSchema aSchema,
                                    @Nullable final String sPhase,
-                                   @NonNull final EPureXsltVersion eVersion,
+                                   @NonNull final EXsltVersion eVersion,
                                    final boolean bNativeLocation)
   {
     final String sResolvedPhase = _resolvePhase (aSchema, sPhase);
@@ -1094,7 +1095,7 @@ public final class PureXsltStylesheetGenerator
     // namespaces referenced as element or attribute names would have visible xmlns bindings.
     _declareNamespacesOnStylesheet (aStylesheet, aSchema);
 
-    aStylesheet.setAttribute ("version", eVersion.getVersion ());
+    aStylesheet.setAttribute ("version", eVersion.getID ());
 
     // <xsl:output method="xml" indent="no"/>
     final Element aOutput = _addXsltChild (aStylesheet, "output");
@@ -1168,13 +1169,71 @@ public final class PureXsltStylesheetGenerator
    *        The XSLT language version to declare on the generated stylesheet's {@code version}
    *        attribute. May not be <code>null</code>.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
-   * @see #generate(PSSchema, String, EPureXsltVersion, boolean)
+   * @see #generate(PSSchema, String, EXsltVersion, boolean)
+   * @since 11.1.1
    */
   @NonNull
   public static Document generate (@NonNull final PSSchema aSchema,
                                    @Nullable final String sPhase,
-                                   @NonNull final EPureXsltVersion eVersion)
+                                   @NonNull final EXsltVersion eVersion)
   {
     return generate (aSchema, sPhase, eVersion, false);
+  }
+
+  /**
+   * Generate an XSLT stylesheet from the passed Schematron schema, restricted to the patterns
+   * activated by the named phase, targeting the given XSLT language version.
+   *
+   * @param aSchema
+   *        The parsed schema. May not be <code>null</code>.
+   * @param sPhase
+   *        The phase to evaluate. May be <code>null</code>, empty or {@link CSchematron#PHASE_ALL}
+   *        (process all patterns), {@link CSchematron#PHASE_DEFAULT} (use
+   *        {@link PSSchema#getDefaultPhase()}), or a specific phase id.
+   * @param eVersion
+   *        The XSLT language version to declare on the generated stylesheet's {@code version}
+   *        attribute. May not be <code>null</code>.
+   * @param bNativeLocation
+   *        <code>true</code> to compute the SVRL {@code location} attribute with the
+   *        {@link CSchematronLocationFunctions} extension functions, <code>false</code> for a
+   *        portable stylesheet.
+   * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
+   * @since 11.0.0
+   * @deprecated since 11.1.1 - use {@link #generate(PSSchema, String, EXsltVersion, boolean)}
+   *             instead.
+   */
+  @NonNull
+  @Deprecated (forRemoval = true, since = "11.1.1")
+  public static Document generate (@NonNull final PSSchema aSchema,
+                                   @Nullable final String sPhase,
+                                   @NonNull final EPureXsltVersion eVersion,
+                                   final boolean bNativeLocation)
+  {
+    return generate (aSchema, sPhase, eVersion.getXsltVersion (), bNativeLocation);
+  }
+
+  /**
+   * Generate a portable XSLT stylesheet from the passed Schematron schema, restricted to the
+   * patterns activated by the named phase, targeting the given XSLT language version.
+   *
+   * @param aSchema
+   *        The parsed schema. May not be <code>null</code>.
+   * @param sPhase
+   *        The phase to evaluate. May be <code>null</code>, empty or {@link CSchematron#PHASE_ALL}
+   *        (process all patterns), {@link CSchematron#PHASE_DEFAULT} (use
+   *        {@link PSSchema#getDefaultPhase()}), or a specific phase id.
+   * @param eVersion
+   *        The XSLT language version to declare on the generated stylesheet's {@code version}
+   *        attribute. May not be <code>null</code>.
+   * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
+   * @deprecated since 11.1.1 - use {@link #generate(PSSchema, String, EXsltVersion)} instead.
+   */
+  @NonNull
+  @Deprecated (forRemoval = true, since = "11.1.1")
+  public static Document generate (@NonNull final PSSchema aSchema,
+                                   @Nullable final String sPhase,
+                                   @NonNull final EPureXsltVersion eVersion)
+  {
+    return generate (aSchema, sPhase, eVersion.getXsltVersion (), false);
   }
 }

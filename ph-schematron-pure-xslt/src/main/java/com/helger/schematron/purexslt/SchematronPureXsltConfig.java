@@ -41,6 +41,7 @@ import org.xml.sax.EntityResolver;
 import com.helger.annotation.Nonempty;
 import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.concurrent.NotThreadSafe;
+import com.helger.annotation.misc.ChangeNextMajorRelease;
 import com.helger.base.builder.IBuilder;
 import com.helger.base.concurrent.SimpleLock;
 import com.helger.base.enforce.ValueEnforcer;
@@ -52,6 +53,7 @@ import com.helger.io.resource.IReadableResource;
 import com.helger.io.resource.URLResource;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
 import com.helger.io.resource.inmemory.ReadableResourceInputStream;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.SchematronException;
 import com.helger.schematron.api.cache.ISchematronCompilation;
 import com.helger.schematron.api.cache.ISchematronCompilationCacheKey;
@@ -93,7 +95,7 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
 
   private final IReadableResource m_aResource;
   private final String m_sPhase;
-  private final EPureXsltVersion m_eXsltVersion;
+  private final EXsltVersion m_eXsltVersion;
   private final ISchematronXsltProcessor m_aXsltProcessor;
   private final IPSErrorHandler m_aErrorHandler;
   private final EntityResolver m_aEntityResolver;
@@ -143,11 +145,25 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   /**
    * @return The XSLT version used for stylesheet generation. Never <code>null</code>. Participates
    *         in the cache key.
+   * @since 11.1.1
    */
   @NonNull
-  public EPureXsltVersion getXsltVersion ()
+  public EXsltVersion getGeneralXsltVersion ()
   {
     return m_eXsltVersion;
+  }
+
+  /**
+   * @return The XSLT version used for stylesheet generation. Never <code>null</code>. Participates
+   *         in the cache key.
+   * @deprecated since 11.1.1 - use {@link #getGeneralXsltVersion()} instead.
+   */
+  @NonNull
+  @Deprecated (forRemoval = true, since = "11.1.1")
+  @ChangeNextMajorRelease ("Return EXsltVersion")
+  public EPureXsltVersion getXsltVersion ()
+  {
+    return EPureXsltVersion.getFromXsltVersion (m_eXsltVersion);
   }
 
   /**
@@ -554,7 +570,7 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   {
     private final IReadableResource m_aResource;
     private String m_sPhase;
-    private EPureXsltVersion m_eXsltVersion = EPureXsltVersion.DEFAULT;
+    private EXsltVersion m_eXsltVersion = EXsltVersion.DEFAULT;
     private ISchematronXsltProcessor m_aXsltProcessor;
     private IPSErrorHandler m_aErrorHandler = new LoggingPSErrorHandler ();
     private EntityResolver m_aEntityResolver;
@@ -589,13 +605,30 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
      * @param e
      *        The XSLT version. May not be <code>null</code>.
      * @return this for chaining
+     * @since 11.1.1
      */
     @NonNull
-    public Builder xsltVersion (@NonNull final EPureXsltVersion e)
+    public Builder xsltVersion (@NonNull final EXsltVersion e)
     {
       ValueEnforcer.notNull (e, "XsltVersion");
       m_eXsltVersion = e;
       return this;
+    }
+
+    /**
+     * Set the XSLT version used for stylesheet generation.
+     *
+     * @param e
+     *        The XSLT version. May not be <code>null</code>.
+     * @return this for chaining
+     * @deprecated since 11.1.1 - use {@link #xsltVersion(EXsltVersion)} instead.
+     */
+    @NonNull
+    @Deprecated (forRemoval = true, since = "11.1.1")
+    public Builder xsltVersion (@NonNull final EPureXsltVersion e)
+    {
+      ValueEnforcer.notNull (e, "XsltVersion");
+      return xsltVersion (e.getXsltVersion ());
     }
 
     /**

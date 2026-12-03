@@ -39,12 +39,12 @@ import com.helger.annotation.concurrent.NotThreadSafe;
 import com.helger.io.resource.ClassPathResource;
 import com.helger.io.resource.IReadableResource;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
 import com.helger.schematron.enginefactory.SchematronXsltCreator;
 import com.helger.schematron.model.PSSchema;
 import com.helger.schematron.phoxtrot.PhoxtrotXsltProcessor;
 import com.helger.schematron.purexslt.SchematronResourcePureXslt;
-import com.helger.schematron.purexslt.xslt.EPureXsltVersion;
 import com.helger.schematron.purexslt.xslt.PureXsltStylesheetGenerator;
 import com.helger.schematron.saxon.SaxonXsltProcessor;
 import com.helger.schematron.xslt.SchematronResourceXSLT;
@@ -124,7 +124,7 @@ public class BenchmarkPureXsltJaxp
                                                      final String sXsltProcessorID,
                                                      final boolean bValidateSVRL) throws Exception
   {
-    final Document aXslt = PureXsltStylesheetGenerator.generate (aSchema, null, EPureXsltVersion.DEFAULT, bNativeLocation);
+    final Document aXslt = PureXsltStylesheetGenerator.generate (aSchema, null, EXsltVersion.DEFAULT, bNativeLocation);
     final SchematronResourceXSLT ret = SchematronResourceXSLT.builderFromString (SchematronXsltCreator.getXsltDocumentAsString (aXslt, null))
                                                              .errorListener (new DoNothingTransformErrorListener ())
                                                              .xsltProcessor (SchematronXsltProcessorRegistry.getProcessorOfIDOrDefault (sXsltProcessorID))

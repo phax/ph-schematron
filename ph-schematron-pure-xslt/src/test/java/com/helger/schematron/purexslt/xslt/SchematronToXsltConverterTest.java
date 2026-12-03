@@ -34,6 +34,7 @@ import org.w3c.dom.NodeList;
 
 import com.helger.base.state.ESuccess;
 import com.helger.io.resource.FileSystemResource;
+import com.helger.schematron.EXsltVersion;
 import com.helger.xml.serialize.write.EXMLSerializeIndent;
 import com.helger.xml.serialize.write.XMLWriter;
 import com.helger.xml.serialize.write.XMLWriterSettings;
@@ -66,7 +67,7 @@ public final class SchematronToXsltConverterTest
 
     assertEquals (PureXsltStylesheetGenerator.XSLT_NS, aRoot.getNamespaceURI ());
     assertEquals ("stylesheet", aRoot.getLocalName ());
-    assertEquals (EPureXsltVersion.DEFAULT.getVersion (), aRoot.getAttribute ("version"));
+    assertEquals (EXsltVersion.DEFAULT.getID (), aRoot.getAttribute ("version"));
 
     // At least one <xsl:template> for the rule context
     final NodeList aTemplates = aRoot.getElementsByTagNameNS (PureXsltStylesheetGenerator.XSLT_NS, "template");
@@ -107,7 +108,7 @@ public final class SchematronToXsltConverterTest
   public void testXslt2VersionAttribute () throws Exception
   {
     final String s = SchematronToXsltConverter.fromResource (new FileSystemResource (SCH))
-                                              .setXsltVersion (EPureXsltVersion.XSLT_2_0)
+                                              .setXsltVersion (EXsltVersion.XSLT_2_0)
                                               .getAsString ();
     assertTrue ("expected version=\"2.0\", got:\n" + s, s.contains ("version=\"2.0\""));
   }
