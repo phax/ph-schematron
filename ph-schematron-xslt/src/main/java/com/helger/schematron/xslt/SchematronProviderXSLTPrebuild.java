@@ -22,6 +22,7 @@ import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Templates;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
+import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.URIResolver;
 
@@ -35,6 +36,7 @@ import com.helger.annotation.concurrent.NotThreadSafe;
 import com.helger.base.io.stream.StreamHelper;
 import com.helger.io.resource.IReadableResource;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
@@ -56,6 +58,20 @@ public class SchematronProviderXSLTPrebuild implements ISchematronXSLTBasedProvi
   private final ISchematronXsltProcessor m_aXsltProcessor;
   private Document m_aSchematronXSLTDoc;
   private Templates m_aSchematronXSLTTemplates;
+
+  private static void _reportError (@Nullable final ErrorListener aErrorListener, @NonNull final String sErrorMsg)
+  {
+    LOGGER.error (sErrorMsg);
+    if (aErrorListener != null)
+      try
+      {
+        aErrorListener.fatalError (new TransformerException (sErrorMsg));
+      }
+      catch (final TransformerException ex)
+      {
+        // The error listener may rethrow - the error is already logged
+      }
+  }
 
   public SchematronProviderXSLTPrebuild (@Nullable final IReadableResource aXSLTResource,
                                          @Nullable final ErrorListener aCustomErrorListener,
@@ -138,6 +154,43 @@ public class SchematronProviderXSLTPrebuild implements ISchematronXSLTBasedProvi
                                          @Nullable final Consumer <TransformerFactory> aTFCustomizer,
                                          @Nullable final ISchematronXsltProcessor aXsltProcessor)
   {
+    this (aXSLTResource, aCustomErrorListener, aCustomURIResolver, bEnableTracing, aTFCustomizer, aXsltProcessor, null);
+  }
+
+  /**
+   * @param aXSLTResource
+   *        The XSLT resource. May be <code>null</code>.
+   * @param aCustomErrorListener
+   *        An optional XSLT error listener. It also receives the error of a failed XSLT version
+   *        check.
+   * @param aCustomURIResolver
+   *        An optional XSLT URI resolver.
+   * @param bEnableTracing
+   *        <code>true</code> to compile the stylesheet with tracing (on Saxon
+   *        {@code COMPILE_WITH_TRACING}) so that per-instruction trace events fire at execution
+   *        time.
+   * @param aTFCustomizer
+   *        Optional customizer applied to the {@link TransformerFactory} after the standard error
+   *        listener / URI resolver are set, just before the stylesheet is compiled.
+   * @param aXsltProcessor
+   *        The XSLT processor that compiles and runs the XSLT, or <code>null</code> to use the only
+   *        one on the class path (see {@link SchematronXsltProcessorRegistry#getDefaultProcessor()}).
+   * @param eXsltVersion
+   *        The XSLT version the stylesheet is expected to have, or <code>null</code> for no check.
+   *        If set, the stylesheet must declare this or a lower version, and the XSLT processor must
+   *        support this version. Otherwise the stylesheet is not compiled and so is not valid.
+   * @since 11.1.1
+   * @see XsltStylesheetVersionHelper#getXsltVersionErrorMessage(IReadableResource, EXsltVersion,
+   *      EXsltVersion)
+   */
+  public SchematronProviderXSLTPrebuild (@Nullable final IReadableResource aXSLTResource,
+                                         @Nullable final ErrorListener aCustomErrorListener,
+                                         @Nullable final URIResolver aCustomURIResolver,
+                                         final boolean bEnableTracing,
+                                         @Nullable final Consumer <TransformerFactory> aTFCustomizer,
+                                         @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                         @Nullable final EXsltVersion eXsltVersion)
+  {
     m_aXsltProcessor = aXsltProcessor != null ? aXsltProcessor : SchematronXsltProcessorRegistry.getDefaultProcessor ();
 
     // A read-once resource (e.g. an InputStream) is buffered, so that it can be compiled and still be
@@ -146,6 +199,18 @@ public class SchematronProviderXSLTPrebuild implements ISchematronXSLTBasedProvi
                                                                                          : StreamHelper.getAllBytes (aXSLTResource);
     m_aXSLTResource = aXSLTBytes == null ? aXSLTResource
                                          : new ReadableResourceByteArray (aXSLTResource.getResourceID (), aXSLTBytes, false);
+    if (eXsltVersion != null && m_aXSLTResource != null)
+    {
+      final String sErrorMsg = XsltStylesheetVersionHelper.getXsltVersionErrorMessage (m_aXSLTResource,
+                                                                                       eXsltVersion,
+                                                                                       m_aXsltProcessor.getMaxSupportedXsltVersion ());
+      if (sErrorMsg != null)
+      {
+        _reportError (aCustomErrorListener, sErrorMsg);
+        return;
+      }
+    }
+
     try
     {
       /*

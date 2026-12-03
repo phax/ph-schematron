@@ -49,6 +49,7 @@ import com.helger.io.resource.inmemory.ReadableResourceInputStream;
 import com.helger.schematron.AbstractSchematronResource;
 import com.helger.schematron.CSchematron;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.SchematronException;
 import com.helger.schematron.api.telemetry.ISchematronTemplateTelemetry;
 import com.helger.schematron.api.xslt.AbstractSchematronXSLTBasedResource;
@@ -66,6 +67,7 @@ import com.helger.schematron.api.xslt.validator.ISchematronOutputValidityDetermi
 public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource <SchematronResourceXSLT>
 {
   private SchematronXSLTCache m_aCache;
+  private EXsltVersion m_eXsltVersion;
 
   /**
    * Builder-based constructor. Applies all configurable state from the supplied {@link Builder} to
@@ -94,6 +96,7 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
     m_aCache = aBuilder.m_aCache;
     m_bPerRuleExecutionTelemetry = aBuilder.m_bPerRuleExecutionTelemetry;
     m_aClock = aBuilder.m_aClock;
+    m_eXsltVersion = aBuilder.m_eXsltVersion;
   }
 
   @Override
@@ -115,6 +118,17 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
   }
 
   /**
+   * @return The XSLT version the stylesheet is expected to have, or <code>null</code> if it is not
+   *         checked. Default is <code>null</code>.
+   * @since 11.1.1
+   */
+  @Nullable
+  public final EXsltVersion getXsltVersion ()
+  {
+    return m_eXsltVersion;
+  }
+
+  /**
    * @return The new builder-style config matching this resource's current state.
    * @since 10.0.0
    */
@@ -128,6 +142,7 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
                                .transformerFactoryCustomizer (getTransformerFactoryCustomizer ())
                                .xsltProcessor (getXsltProcessor ())
                                .telemetry (getEffectiveTemplateTelemetry ())
+                               .xsltVersion (m_eXsltVersion)
                                .build ();
   }
 
@@ -400,6 +415,7 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
     private boolean m_bPerAssertionResultTelemetry;
     private boolean m_bPerRuleExecutionTelemetry;
     private Clock m_aClock;
+    private EXsltVersion m_eXsltVersion;
 
     Builder (@NonNull final IReadableResource aResource)
     {
@@ -610,6 +626,26 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
     public Builder clock (@Nullable final Clock a)
     {
       m_aClock = a;
+      return this;
+    }
+
+    /**
+     * Set the XSLT version the stylesheet is expected to have. If set, the stylesheet must declare
+     * this or a lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards
+     * compatible behaviour), and the XSLT processor must support this version. Otherwise the
+     * stylesheet is not compiled, the resource is not valid, and the error is reported to the error
+     * listener.
+     *
+     * @param e
+     *        The expected XSLT version, or <code>null</code> for no check. Default is
+     *        <code>null</code>.
+     * @return this for chaining
+     * @since 11.1.1
+     */
+    @NonNull
+    public Builder xsltVersion (@Nullable final EXsltVersion e)
+    {
+      m_eXsltVersion = e;
       return this;
     }
 

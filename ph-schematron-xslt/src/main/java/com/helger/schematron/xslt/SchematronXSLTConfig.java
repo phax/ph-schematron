@@ -48,6 +48,7 @@ import com.helger.io.resource.IReadableResource;
 import com.helger.io.resource.URLResource;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
 import com.helger.io.resource.inmemory.ReadableResourceInputStream;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.SchematronException;
 import com.helger.schematron.api.cache.ISchematronCompilation;
 import com.helger.schematron.api.cache.ISchematronCompilationCacheKey;
@@ -79,6 +80,7 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
   private final ISchematronTemplateTelemetry m_aTelemetry;
   private final Consumer <TransformerFactory> m_aTFCustomizer;
   private final ISchematronXsltProcessor m_aXsltProcessor;
+  private final EXsltVersion m_eXsltVersion;
 
   public static record CacheKey (String key) implements ISchematronCompilationCacheKey
   {}
@@ -93,6 +95,7 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
     m_aTFCustomizer = b.m_aTFCustomizer;
     m_aXsltProcessor = b.m_aXsltProcessor != null ? b.m_aXsltProcessor
                                                   : SchematronXsltProcessorRegistry.getDefaultProcessor ();
+    m_eXsltVersion = b.m_eXsltVersion;
   }
 
   @Override
@@ -178,11 +181,26 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
     return m_aXsltProcessor;
   }
 
+  /**
+   * @return The XSLT version the stylesheet is expected to have, or <code>null</code> if it is not
+   *         checked. Participates in the cache key.
+   * @since 11.1.1
+   */
+  @Nullable
+  public EXsltVersion getXsltVersion ()
+  {
+    return m_eXsltVersion;
+  }
+
   @NonNull
   public CacheKey getCacheKey ()
   {
     final String sResourceID = m_aResource.getResourceID ();
-    return new CacheKey ((isTracingEnabled () ? sResourceID + "#trace" : sResourceID) + "#" + m_aXsltProcessor.getID ());
+    String sKey = (isTracingEnabled () ? sResourceID + "#trace" : sResourceID) + "#" + m_aXsltProcessor.getID ();
+    // The version check decides whether the stylesheet is compiled at all
+    if (m_eXsltVersion != null)
+      sKey += "#xslt" + m_eXsltVersion.getID ();
+    return new CacheKey (sKey);
   }
 
   @Override
@@ -205,7 +223,8 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
                                                                                          m_aURIResolver,
                                                                                          isTracingEnabled (),
                                                                                          m_aTFCustomizer,
-                                                                                         m_aXsltProcessor);
+                                                                                         m_aXsltProcessor,
+                                                                                         m_eXsltVersion);
     if (!aProvider.isValidSchematron ())
     {
       LOGGER.warn ("XSLT resource '" + m_aResource.getResourceID () + "' is invalid!");
@@ -226,7 +245,8 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
                                     .parameters (m_aParameters)
                                     .telemetry (m_aTelemetry)
                                     .transformerFactoryCustomizer (m_aTFCustomizer)
-                                    .xsltProcessor (m_aXsltProcessor);
+                                    .xsltProcessor (m_aXsltProcessor)
+                                    .xsltVersion (m_eXsltVersion);
   }
 
   @Override
@@ -239,6 +259,7 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
                                        .appendIfNotNull ("Telemetry", m_aTelemetry)
                                        .appendIfNotNull ("TransformerFactoryCustomizer", m_aTFCustomizer)
                                        .append ("XsltProcessor", m_aXsltProcessor)
+                                       .appendIfNotNull ("XsltVersion", m_eXsltVersion)
                                        .getToString ();
   }
 
@@ -382,6 +403,7 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
     private ISchematronTemplateTelemetry m_aTelemetry;
     private Consumer <TransformerFactory> m_aTFCustomizer;
     private ISchematronXsltProcessor m_aXsltProcessor;
+    private EXsltVersion m_eXsltVersion;
 
     Builder (@NonNull final IReadableResource aResource)
     {
@@ -505,6 +527,25 @@ public final class SchematronXSLTConfig implements ISchematronCompilation <ISche
     public Builder xsltProcessor (@Nullable final ISchematronXsltProcessor a)
     {
       m_aXsltProcessor = a;
+      return this;
+    }
+
+    /**
+     * Set the XSLT version the stylesheet is expected to have. If set, the stylesheet must declare
+     * this or a lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards
+     * compatible behaviour), and the XSLT processor must support this version. Otherwise the
+     * compilation fails and the error is reported to the error listener.
+     *
+     * @param e
+     *        The expected XSLT version, or <code>null</code> for no check. Default is
+     *        <code>null</code>.
+     * @return this for chaining
+     * @since 11.1.1
+     */
+    @NonNull
+    public Builder xsltVersion (@Nullable final EXsltVersion e)
+    {
+      m_eXsltVersion = e;
       return this;
     }
 

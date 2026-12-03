@@ -31,6 +31,7 @@ import org.w3c.dom.Document;
 
 import com.helger.annotation.Nonempty;
 import com.helger.base.id.IHasID;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.telemetry.ISchematronTemplateTelemetry;
 
 /**
@@ -167,4 +168,31 @@ public interface ISchematronXsltProcessor extends IHasID <String>
    * @since 11.1.0
    */
   boolean isAllLocationFunctionsAvailable ();
+
+  /**
+   * @return The highest XSLT version that this processor supports. A processor also runs
+   *         stylesheets of all lower versions, XSLT 1.0 stylesheets with the backwards compatible
+   *         behaviour. Never <code>null</code>. The default is {@link EXsltVersion#XSLT_3_0}, as
+   *         supported by Saxon and phoxtrot.
+   * @since 11.1.1
+   */
+  @NonNull
+  default EXsltVersion getMaxSupportedXsltVersion ()
+  {
+    return EXsltVersion.XSLT_3_0;
+  }
+
+  /**
+   * Check if this processor can run a stylesheet of the provided XSLT version.
+   *
+   * @param eXsltVersion
+   *        The XSLT version to check. May not be <code>null</code>.
+   * @return <code>true</code> if the version is not higher than
+   *         {@link #getMaxSupportedXsltVersion()}.
+   * @since 11.1.1
+   */
+  default boolean isXsltVersionSupported (@NonNull final EXsltVersion eXsltVersion)
+  {
+    return eXsltVersion.isLE (getMaxSupportedXsltVersion ());
+  }
 }

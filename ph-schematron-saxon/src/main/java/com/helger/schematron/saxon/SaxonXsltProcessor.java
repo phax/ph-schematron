@@ -31,6 +31,7 @@ import com.helger.annotation.Nonempty;
 import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.style.IsSPIImplementation;
 import com.helger.base.tostring.ToStringGenerator;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.telemetry.ISchematronTemplateTelemetry;
 import com.helger.schematron.api.telemetry.SaxonTraceListenerInstaller;
 import com.helger.schematron.api.telemetry.SchematronTraceListener;
@@ -123,6 +124,14 @@ public final class SaxonXsltProcessor implements ISchematronXsltProcessorSpi
   {
     // Registered by SchematronTransformerFactory
     return true;
+  }
+
+  @Override
+  @NonNull
+  public EXsltVersion getMaxSupportedXsltVersion ()
+  {
+    // XSLT 3.0, XSLT 1.0 stylesheets with the backwards compatible behaviour
+    return EXsltVersion.XSLT_3_0;
   }
 
   @Override

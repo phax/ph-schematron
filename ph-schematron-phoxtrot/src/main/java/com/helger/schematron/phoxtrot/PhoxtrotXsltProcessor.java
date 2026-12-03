@@ -36,6 +36,7 @@ import com.helger.base.tostring.ToStringGenerator;
 import com.helger.phoxtrot.xdm.bridge.DomToXdm;
 import com.helger.phoxtrot.xslt.jaxp.PhoxtrotTransformer;
 import com.helger.phoxtrot.xslt.jaxp.XdmSource;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.telemetry.ISchematronTemplateTelemetry;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessorSpi;
 
@@ -117,6 +118,14 @@ public final class PhoxtrotXsltProcessor implements ISchematronXsltProcessorSpi
   public boolean isAllLocationFunctionsAvailable ()
   {
     return false;
+  }
+
+  @Override
+  @NonNull
+  public EXsltVersion getMaxSupportedXsltVersion ()
+  {
+    // XSLT 3.0, XSLT 1.0 stylesheets with the backwards compatible behaviour (claimed by default)
+    return EXsltVersion.XSLT_3_0;
   }
 
   @Override
