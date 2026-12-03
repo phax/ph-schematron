@@ -16,7 +16,9 @@
  */
 package com.helger.schematron.purexslt.xslt;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -51,5 +53,15 @@ public final class EPureXsltVersionTest
     assertFalse (EPureXsltVersion.XSLT_2_0.isLE (EPureXsltVersion.XSLT_1_0));
     assertFalse (EPureXsltVersion.XSLT_3_0.isLE (EPureXsltVersion.XSLT_2_0));
     assertTrue (EPureXsltVersion.XSLT_3_0.isLE (EPureXsltVersion.XSLT_3_0));
+  }
+
+  @Test
+  public void testXsltVersionMapping ()
+  {
+    for (final EPureXsltVersion e : EPureXsltVersion.values ())
+    {
+      assertEquals (e.getID (), e.getXsltVersion ().getID ());
+      assertSame (e, EPureXsltVersion.getFromXsltVersion (e.getXsltVersion ()));
+    }
   }
 }

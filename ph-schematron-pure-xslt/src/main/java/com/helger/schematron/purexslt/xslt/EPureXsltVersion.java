@@ -20,8 +20,10 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.annotation.Nonempty;
+import com.helger.annotation.misc.ChangeNextMajorRelease;
 import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
+import com.helger.schematron.EXsltVersion;
 
 /**
  * The XSLT language version that {@link PureXsltStylesheetGenerator} sets on the
@@ -40,7 +42,9 @@ import com.helger.base.lang.EnumHelper;
  *
  * @author Philip Helger
  * @since 10.0.0
+ * @see EXsltVersion
  */
+@ChangeNextMajorRelease ("Replace with the general EXsltVersion of ph-schematron-api")
 public enum EPureXsltVersion implements IHasID <String>
 {
   XSLT_1_0 ("1.0"),
@@ -104,6 +108,40 @@ public enum EPureXsltVersion implements IHasID <String>
   public boolean isLE (@NonNull final EPureXsltVersion eOther)
   {
     return ordinal () <= eOther.ordinal ();
+  }
+
+  /**
+   * @return The matching general XSLT version. Never <code>null</code>.
+   * @since 11.1.1
+   */
+  @NonNull
+  public EXsltVersion getXsltVersion ()
+  {
+    return switch (this)
+    {
+      case XSLT_1_0 -> EXsltVersion.XSLT_1_0;
+      case XSLT_2_0 -> EXsltVersion.XSLT_2_0;
+      case XSLT_3_0 -> EXsltVersion.XSLT_3_0;
+    };
+  }
+
+  /**
+   * Get the pure XSLT version matching the provided general XSLT version.
+   *
+   * @param eXsltVersion
+   *        The general XSLT version. May not be <code>null</code>.
+   * @return The matching pure XSLT version. Never <code>null</code>.
+   * @since 11.1.1
+   */
+  @NonNull
+  public static EPureXsltVersion getFromXsltVersion (@NonNull final EXsltVersion eXsltVersion)
+  {
+    return switch (eXsltVersion)
+    {
+      case XSLT_1_0 -> XSLT_1_0;
+      case XSLT_2_0 -> XSLT_2_0;
+      case XSLT_3_0 -> XSLT_3_0;
+    };
   }
 
   /**
