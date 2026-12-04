@@ -1069,7 +1069,7 @@ public final class PureXsltStylesheetGenerator
    *        {@link com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor#isAllLocationFunctionsAvailable()}). Use
    *        <code>false</code> for a portable stylesheet.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
   public static Document generate (@NonNull final PSSchema aSchema,
@@ -1170,7 +1170,7 @@ public final class PureXsltStylesheetGenerator
    *        attribute. May not be <code>null</code>.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
    * @see #generate(PSSchema, String, EXsltVersion, boolean)
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
   public static Document generate (@NonNull final PSSchema aSchema,
@@ -1199,11 +1199,11 @@ public final class PureXsltStylesheetGenerator
    *        portable stylesheet.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
    * @since 11.0.0
-   * @deprecated since 11.1.1 - use {@link #generate(PSSchema, String, EXsltVersion, boolean)}
+   * @deprecated since 11.2.0 - use {@link #generate(PSSchema, String, EXsltVersion, boolean)}
    *             instead.
    */
   @NonNull
-  @Deprecated (forRemoval = true, since = "11.1.1")
+  @Deprecated (forRemoval = true, since = "11.2.0")
   public static Document generate (@NonNull final PSSchema aSchema,
                                    @Nullable final String sPhase,
                                    @NonNull final EPureXsltVersion eVersion,
@@ -1226,10 +1226,10 @@ public final class PureXsltStylesheetGenerator
    *        The XSLT language version to declare on the generated stylesheet's {@code version}
    *        attribute. May not be <code>null</code>.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
-   * @deprecated since 11.1.1 - use {@link #generate(PSSchema, String, EXsltVersion)} instead.
+   * @deprecated since 11.2.0 - use {@link #generate(PSSchema, String, EXsltVersion)} instead.
    */
   @NonNull
-  @Deprecated (forRemoval = true, since = "11.1.1")
+  @Deprecated (forRemoval = true, since = "11.2.0")
   public static Document generate (@NonNull final PSSchema aSchema,
                                    @Nullable final String sPhase,
                                    @NonNull final EPureXsltVersion eVersion)

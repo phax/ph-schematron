@@ -42,9 +42,9 @@ import com.helger.schematron.EXsltVersion;
  * @author Philip Helger
  * @since 10.0.0
  * @see EXsltVersion
- * @deprecated since 11.1.1 - use the general {@link EXsltVersion} of ph-schematron-api instead.
+ * @deprecated since 11.2.0 - use the general {@link EXsltVersion} of ph-schematron-api instead.
  */
-@Deprecated (forRemoval = true, since = "11.1.1")
+@Deprecated (forRemoval = true, since = "11.2.0")
 public enum EPureXsltVersion implements IHasID <String>
 {
   XSLT_1_0 ("1.0"),
@@ -112,7 +112,7 @@ public enum EPureXsltVersion implements IHasID <String>
 
   /**
    * @return The matching general XSLT version. Never <code>null</code>.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
   public EXsltVersion getXsltVersion ()
@@ -131,7 +131,7 @@ public enum EPureXsltVersion implements IHasID <String>
    * @param eXsltVersion
    *        The general XSLT version. May not be <code>null</code>.
    * @return The matching pure XSLT version. Never <code>null</code>.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
   public static EPureXsltVersion getFromXsltVersion (@NonNull final EXsltVersion eXsltVersion)

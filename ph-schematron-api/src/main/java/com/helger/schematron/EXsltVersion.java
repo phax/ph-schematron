@@ -16,12 +16,15 @@
  */
 package com.helger.schematron;
 
+import java.math.BigDecimal;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import com.helger.annotation.Nonempty;
 import com.helger.base.id.IHasID;
 import com.helger.base.lang.EnumHelper;
+import com.helger.base.string.StringHelper;
 
 /**
  * The XSLT language versions. This is the version of an XSLT stylesheet as given by its
@@ -30,7 +33,7 @@ import com.helger.base.lang.EnumHelper;
  * itself; for a pure XSLT stylesheet it is the version that the generator emits.
  *
  * @author Philip Helger
- * @since 11.1.1
+ * @since 11.2.0
  */
 public enum EXsltVersion implements IHasID <String>
 {
@@ -99,5 +102,37 @@ public enum EXsltVersion implements IHasID <String>
   public static EXsltVersion getFromIDOrNull (@Nullable final String sVersion)
   {
     return EnumHelper.getFromIDOrNull (EXsltVersion.class, sVersion);
+  }
+
+  /**
+   * Resolve an {@link EXsltVersion} from a version as declared in a stylesheet (e.g. in
+   * {@code xsl:stylesheet/@version}). The declared version is a decimal number, so e.g.
+   * <code>2</code>, <code>2.0</code> and <code> 2.00 </code> are all {@link #XSLT_2_0}.
+   *
+   * @param sDeclaredVersion
+   *        The declared version. May be <code>null</code>.
+   * @return <code>null</code> if the version is <code>null</code>, empty, no decimal number or none
+   *         of the known versions.
+   * @since 11.2.0
+   */
+  @Nullable
+  public static EXsltVersion getFromDeclaredVersionOrNull (@Nullable final String sDeclaredVersion)
+  {
+    if (StringHelper.isEmpty (sDeclaredVersion))
+      return null;
+
+    final BigDecimal aDeclared;
+    try
+    {
+      aDeclared = new BigDecimal (sDeclaredVersion.trim ());
+    }
+    catch (final NumberFormatException ex)
+    {
+      return null;
+    }
+    for (final EXsltVersion e : values ())
+      if (new BigDecimal (e.getID ()).compareTo (aDeclared) == 0)
+        return e;
+    return null;
   }
 }

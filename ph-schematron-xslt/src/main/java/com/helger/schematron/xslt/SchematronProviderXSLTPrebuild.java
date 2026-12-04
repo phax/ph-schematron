@@ -22,7 +22,6 @@ import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Templates;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
-import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.URIResolver;
 
@@ -38,6 +37,7 @@ import com.helger.io.resource.IReadableResource;
 import com.helger.io.resource.inmemory.ReadableResourceByteArray;
 import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
+import com.helger.schematron.api.xslt.XsltStylesheetVersionHelper;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
 import com.helger.xml.serialize.read.DOMReader;
@@ -58,20 +58,6 @@ public class SchematronProviderXSLTPrebuild implements ISchematronXSLTBasedProvi
   private final ISchematronXsltProcessor m_aXsltProcessor;
   private Document m_aSchematronXSLTDoc;
   private Templates m_aSchematronXSLTTemplates;
-
-  private static void _reportError (@Nullable final ErrorListener aErrorListener, @NonNull final String sErrorMsg)
-  {
-    LOGGER.error (sErrorMsg);
-    if (aErrorListener != null)
-      try
-      {
-        aErrorListener.fatalError (new TransformerException (sErrorMsg));
-      }
-      catch (final TransformerException ex)
-      {
-        // The error listener may rethrow - the error is already logged
-      }
-  }
 
   public SchematronProviderXSLTPrebuild (@Nullable final IReadableResource aXSLTResource,
                                          @Nullable final ErrorListener aCustomErrorListener,
@@ -176,10 +162,11 @@ public class SchematronProviderXSLTPrebuild implements ISchematronXSLTBasedProvi
    *        The XSLT processor that compiles and runs the XSLT, or <code>null</code> to use the only
    *        one on the class path (see {@link SchematronXsltProcessorRegistry#getDefaultProcessor()}).
    * @param eXsltVersion
-   *        The XSLT version the stylesheet is expected to have, or <code>null</code> for no check.
-   *        If set, the stylesheet must declare this or a lower version, and the XSLT processor must
-   *        support this version. Otherwise the stylesheet is not compiled and so is not valid.
-   * @since 11.1.1
+   *        The XSLT version the stylesheet is written for, or <code>null</code> for no check. If
+   *        set, the XSLT processor must support at least this version (it may support a newer one),
+   *        and the stylesheet must declare this or a lower version. Otherwise the stylesheet is not
+   *        compiled and so is not valid.
+   * @since 11.2.0
    * @see XsltStylesheetVersionHelper#getXsltVersionErrorMessage(IReadableResource, EXsltVersion,
    *      EXsltVersion)
    */
@@ -206,7 +193,7 @@ public class SchematronProviderXSLTPrebuild implements ISchematronXSLTBasedProvi
                                                                                        m_aXsltProcessor.getMaxSupportedXsltVersion ());
       if (sErrorMsg != null)
       {
-        _reportError (aCustomErrorListener, sErrorMsg);
+        XsltStylesheetVersionHelper.reportError (aCustomErrorListener, sErrorMsg);
         return;
       }
     }

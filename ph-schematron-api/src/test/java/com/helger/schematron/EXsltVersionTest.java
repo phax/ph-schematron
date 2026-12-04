@@ -48,4 +48,19 @@ public final class EXsltVersionTest
     assertTrue (EXsltVersion.XSLT_3_0.isLE (EXsltVersion.XSLT_3_0));
     assertFalse (EXsltVersion.XSLT_3_0.isLE (EXsltVersion.XSLT_2_0));
   }
+
+  @Test
+  public void testGetFromDeclaredVersionOrNull ()
+  {
+    for (final EXsltVersion e : EXsltVersion.values ())
+      assertSame (e, EXsltVersion.getFromDeclaredVersionOrNull (e.getID ()));
+    assertSame (EXsltVersion.XSLT_1_0, EXsltVersion.getFromDeclaredVersionOrNull ("1"));
+    assertSame (EXsltVersion.XSLT_2_0, EXsltVersion.getFromDeclaredVersionOrNull (" 2 "));
+    assertSame (EXsltVersion.XSLT_3_0, EXsltVersion.getFromDeclaredVersionOrNull ("3.00"));
+    assertNull (EXsltVersion.getFromDeclaredVersionOrNull (null));
+    assertNull (EXsltVersion.getFromDeclaredVersionOrNull (""));
+    assertNull (EXsltVersion.getFromDeclaredVersionOrNull ("abc"));
+    assertNull (EXsltVersion.getFromDeclaredVersionOrNull ("1.1"));
+    assertNull (EXsltVersion.getFromDeclaredVersionOrNull ("4.0"));
+  }
 }

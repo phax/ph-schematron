@@ -29,6 +29,7 @@ import org.w3c.dom.Document;
 
 import com.helger.annotation.concurrent.Immutable;
 import com.helger.base.enforce.ValueEnforcer;
+import com.helger.base.string.StringHelper;
 import com.helger.base.string.StringImplode;
 import com.helger.collection.commons.ICommonsOrderedMap;
 import com.helger.io.resource.IReadableResource;
@@ -72,6 +73,13 @@ public final class SchematronEngineFactory
 
   private SchematronEngineFactory ()
   {}
+
+  @NonNull
+  private static EXsltVersion _getPureXsltVersion (@NonNull final SchematronEngineSettings aSettings)
+  {
+    final EXsltVersion eXsltVersion = aSettings.getXsltVersion ();
+    return eXsltVersion != null ? eXsltVersion : EXsltVersion.DEFAULT;
+  }
 
   /**
    * @param eEngine
@@ -124,6 +132,36 @@ public final class SchematronEngineFactory
   }
 
   /**
+   * Resolve the XSLT version of the settings from its textual representation, as provided by the
+   * Maven plugin, the Ant tasks and the command line client.
+   *
+   * @param sXsltVersion
+   *        The XSLT version as a decimal number, e.g. <code>3.0</code> or <code>2</code>. May be
+   *        <code>null</code> or empty for no XSLT version.
+   * @return <code>null</code> if the provided value is <code>null</code> or empty.
+   * @throws IllegalArgumentException
+   *         If the XSLT version is unknown
+   * @since 11.2.0
+   */
+  @Nullable
+  public static EXsltVersion getXsltVersion (@Nullable final String sXsltVersion)
+  {
+    if (StringHelper.isEmptyAfterTrim (sXsltVersion))
+      return null;
+    final EXsltVersion ret = EXsltVersion.getFromDeclaredVersionOrNull (sXsltVersion);
+    if (ret == null)
+      throw new IllegalArgumentException ("The XSLT version '" +
+                                          sXsltVersion +
+                                          "' is not supported. Supported values are: " +
+                                          StringImplode.imploder ()
+                                                       .source (Arrays.asList (EXsltVersion.values ()),
+                                                                e -> "'" + e.getID () + "'")
+                                                       .separator (", ")
+                                                       .build ());
+    return ret;
+  }
+
+  /**
    * Create the Schematron resource for the engine of the settings and check the Schematron.
    *
    * @param aSchematronFile
@@ -161,6 +199,7 @@ public final class SchematronEngineFactory
         final CollectingPSErrorHandler aErrorHdl = new CollectingPSErrorHandler ();
         final SchematronResourcePureXslt aRes = SchematronResourcePureXslt.builderFromFile (aSchematronFile)
                                                                           .phase (aSettings.getPhase ())
+                                                                          .xsltVersion (_getPureXsltVersion (aSettings))
                                                                           .errorHandler (aErrorHdl)
                                                                           .xsltProcessor (aSettings.getXsltProcessor ())
                                                                           .build ();
@@ -241,6 +280,7 @@ public final class SchematronEngineFactory
                                                                   .xsltProcessor (aSettings.getXsltProcessor ())
                                                                   .uriResolver (aSettings.getURIResolver ())
                                                                   .entityResolver (aSettings.getEntityResolver ())
+                                                                  .xsltVersion (aSettings.getXsltVersion ())
                                                                   .build ();
         aRes.isValidSchematron ();
         yield new SchematronEngineResource (aRes, aErrorHdl.getErrorList ());
@@ -339,7 +379,7 @@ public final class SchematronEngineFactory
         // generator; the phase is honoured
         yield SchematronToXsltConverter.fromResource (aSchematronResource)
                                        .setPhase (aSettings.getPhase ())
-                                       .setXsltVersion (EXsltVersion.DEFAULT)
+                                       .setXsltVersion (_getPureXsltVersion (aSettings))
                                        .getAsDocument ();
       }
       default -> throw new SchematronToolException ("The Schematron engine '" +

@@ -32,6 +32,7 @@ import com.helger.collection.commons.CommonsLinkedHashMap;
 import com.helger.collection.commons.ICommonsOrderedMap;
 import com.helger.schematron.CSchematron;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.sch.SchematronSCHConfig;
 
@@ -56,6 +57,7 @@ public class SchematronEngineSettings
   private boolean m_bLenient = CSchematron.DEFAULT_ALLOW_DEPRECATED_NAMESPACES;
   private URIResolver m_aURIResolver;
   private EntityResolver m_aEntityResolver;
+  private EXsltVersion m_eXsltVersion;
 
   public SchematronEngineSettings ()
   {}
@@ -217,6 +219,35 @@ public class SchematronEngineSettings
     return this;
   }
 
+  /**
+   * @return The XSLT version. May be <code>null</code>. Only used by the engines
+   *         {@link ESchematronEngine#PURE_XSLT} (the XSLT version of the generated stylesheet;
+   *         <code>null</code> for {@link EXsltVersion#DEFAULT}) and
+   *         {@link ESchematronEngine#XSLT_PREBUILT} (the XSLT version the stylesheet is written for:
+   *         the XSLT processor must support at least this version, and the stylesheet must declare
+   *         this or a lower version; <code>null</code> for no check).
+   * @since 11.2.0
+   */
+  @Nullable
+  public EXsltVersion getXsltVersion ()
+  {
+    return m_eXsltVersion;
+  }
+
+  /**
+   * @param eXsltVersion
+   *        The XSLT version. May be <code>null</code>. See {@link #getXsltVersion()} for the
+   *        meaning.
+   * @return this for chaining
+   * @since 11.2.0
+   */
+  @NonNull
+  public SchematronEngineSettings setXsltVersion (@Nullable final EXsltVersion eXsltVersion)
+  {
+    m_eXsltVersion = eXsltVersion;
+    return this;
+  }
+
   @Override
   public String toString ()
   {
@@ -229,6 +260,7 @@ public class SchematronEngineSettings
                                        .append ("Lenient", m_bLenient)
                                        .append ("URIResolver", m_aURIResolver)
                                        .append ("EntityResolver", m_aEntityResolver)
+                                       .append ("XsltVersion", m_eXsltVersion)
                                        .getToString ();
   }
 }

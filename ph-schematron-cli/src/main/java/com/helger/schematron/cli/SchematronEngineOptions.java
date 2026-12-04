@@ -22,6 +22,7 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.NonNull;
 
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.enginefactory.SchematronEngineFactory;
 import com.helger.schematron.enginefactory.SchematronEngineSettings;
@@ -68,6 +69,12 @@ final class SchematronEngineOptions
            description = "A custom XSLT parameter of the engines iso-schematron, schxslt, schxslt-xslt1, schxslt2 and xslt. Repeatable.")
   Map <String, String> m_aParameters;
 
+  /** The XSLT version. <code>null</code> for the default. */
+  @Option (names = "--xslt-version",
+           paramLabel = "VERSION",
+           description = "The XSLT version (1.0, 2.0 or 3.0). Engine pure-xslt: the version of the generated XSLT (default: 3.0). Engine xslt: the version the XSLT is written for - the XSLT processor must support it and the XSLT must declare this or a lower version (default: no check). Ignored by the other engines.")
+  String m_sXsltVersion;
+
   /** <code>true</code> to force the caching of the SCH to XSLT conversion. */
   @Option (names = "--force-cache-result", description = "Force the caching of the SCH to XSLT conversion.")
   boolean m_bForceCacheResult;
@@ -86,7 +93,8 @@ final class SchematronEngineOptions
    *        The engines the command supports. May not be <code>null</code>.
    * @return The engine settings. Never <code>null</code>.
    * @throws ParameterException
-   *         If the engine or the XSLT processor is unknown or not allowed
+   *         If the engine, the XSLT processor or the XSLT version is unknown, or the engine is not
+   *         allowed
    */
   @NonNull
   SchematronEngineSettings createSettings (@NonNull final CommandSpec aSpec,
@@ -101,12 +109,14 @@ final class SchematronEngineOptions
                                                         SchematronEngineFactory.getEngineIDsAsString (aAllowedEngines));
 
     final ISchematronXsltProcessor aXsltProcessor;
+    final EXsltVersion eXsltVersion;
     try
     {
       // With both XSLT processors on the class path, Saxon is the default
       aXsltProcessor = SchematronEngineFactory.getXsltProcessor (eEngine,
                                                                  m_sXsltProcessor != null ? m_sXsltProcessor
                                                                                           : SaxonXsltProcessor.ID);
+      eXsltVersion = SchematronEngineFactory.getXsltVersion (m_sXsltVersion);
     }
     catch (final IllegalArgumentException | IllegalStateException ex)
     {
@@ -118,6 +128,7 @@ final class SchematronEngineOptions
                                           .setPhase (m_sPhase)
                                           .setLanguageCode (m_sLanguageCode)
                                           .setParameters (m_aParameters)
-                                          .setForceCacheResult (m_bForceCacheResult);
+                                          .setForceCacheResult (m_bForceCacheResult)
+                                          .setXsltVersion (eXsltVersion);
   }
 }

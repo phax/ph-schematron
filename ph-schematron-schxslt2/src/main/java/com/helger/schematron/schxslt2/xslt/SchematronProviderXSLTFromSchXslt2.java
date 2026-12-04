@@ -50,6 +50,7 @@ import com.helger.schematron.SchematronInterruptedException;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
 import com.helger.schematron.api.xslt.SerializedXSLTDocument;
 import com.helger.schematron.api.xslt.TransformerFactoryLocks;
+import com.helger.schematron.api.xslt.XsltStylesheetVersionHelper;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
 import com.helger.xml.XMLFactory;
@@ -233,6 +234,12 @@ public class SchematronProviderXSLTFromSchXslt2 implements ISchematronXSLTBasedP
       // When telemetry is enabled, the final stylesheet must be compiled with tracing
       // so that per-template events fire at execution time.
       final ISchematronXsltProcessor aXsltProcessor = m_aConfig.getXsltProcessor ();
+      // The created XSLT must be of a version the XSLT processor supports
+      if (!XsltStylesheetVersionHelper.checkXsltProcessorSupport (aSchematronXSLTDoc,
+                                                                  aSchematronResource.getResourceID (),
+                                                                  aXsltProcessor,
+                                                                  m_aConfig.getErrorListener ()))
+        return;
       final TransformerFactory aTF = m_aConfig.isTracingEnabled () ? aXsltProcessor.createTransformerFactory (true)
                                                                    : aXsltProcessor.getDefaultTransformerFactory ();
 

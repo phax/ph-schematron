@@ -23,9 +23,13 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.nio.charset.StandardCharsets;
+
 import org.junit.Test;
 
+import com.helger.base.io.stream.StreamHelper;
 import com.helger.io.resource.ClassPathResource;
+import com.helger.io.resource.inmemory.ReadableResourceString;
 import com.helger.schematron.errorhandler.CollectingPSErrorHandler;
 import com.helger.schematron.model.PSAssertReport;
 import com.helger.schematron.model.PSLet;
@@ -67,6 +71,31 @@ public final class PSXsltReaderTest
     assertEquals ("BBB", aReport.getTest ());
 
     assertTrue (aSchema.isValid (new CollectingPSErrorHandler ()));
+  }
+
+  @Test
+  public void testDeclaredXsltVersion () throws SchematronReadException
+  {
+    final String sXslt = StreamHelper.getAllBytesAsString (new ClassPathResource ("external/test-xslt/valid01.xslt"),
+                                                           StandardCharsets.UTF_8);
+    assertNotNull (sXslt);
+    // The version is a decimal number
+    for (final String sVersion : new String [] { "2", " 2.00 ", "3", "3.0" })
+    {
+      final PSSchema aSchema = new PSXsltReader (new ReadableResourceString ("valid01.xslt",
+                                                                             sXslt.replace ("version=\"2.0\">",
+                                                                                            "version=\"" + sVersion + "\">"),
+                                                                             StandardCharsets.UTF_8)).readSchema ();
+      assertEquals (sVersion, "xslt2", aSchema.getQueryBinding ());
+    }
+    for (final String sVersion : new String [] { "1", "1.0", "4.0" })
+    {
+      final PSSchema aSchema = new PSXsltReader (new ReadableResourceString ("valid01.xslt",
+                                                                             sXslt.replace ("version=\"2.0\">",
+                                                                                            "version=\"" + sVersion + "\">"),
+                                                                             StandardCharsets.UTF_8)).readSchema ();
+      assertNull (sVersion, aSchema.getQueryBinding ());
+    }
   }
 
   @Test

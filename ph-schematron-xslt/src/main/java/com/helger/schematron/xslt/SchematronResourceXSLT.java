@@ -120,7 +120,7 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
   /**
    * @return The XSLT version the stylesheet is expected to have, or <code>null</code> if it is not
    *         checked. Default is <code>null</code>.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @Nullable
   public final EXsltVersion getXsltVersion ()
@@ -630,17 +630,17 @@ public class SchematronResourceXSLT extends AbstractSchematronXSLTBasedResource 
     }
 
     /**
-     * Set the XSLT version the stylesheet is expected to have. If set, the stylesheet must declare
-     * this or a lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards
-     * compatible behaviour), and the XSLT processor must support this version. Otherwise the
-     * stylesheet is not compiled, the resource is not valid, and the error is reported to the error
-     * listener.
+     * Set the XSLT version the stylesheet is written for. If set, the XSLT processor must support
+     * at least this version (it may support a newer one), and the stylesheet must declare this or a
+     * lower version (a processor also runs older stylesheets, XSLT 1.0 with the backwards compatible
+     * behaviour). Otherwise the stylesheet is not compiled, the resource is not valid, and the error
+     * is reported to the error listener.
      *
      * @param e
      *        The expected XSLT version, or <code>null</code> for no check. Default is
      *        <code>null</code>.
      * @return this for chaining
-     * @since 11.1.1
+     * @since 11.2.0
      */
     @NonNull
     public Builder xsltVersion (@Nullable final EXsltVersion e)

@@ -48,6 +48,7 @@ import com.helger.diagnostics.error.IError;
 import com.helger.diagnostics.error.level.EErrorLevel;
 import com.helger.schematron.CSchematron;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.enginefactory.SchematronEngineFactory;
 import com.helger.schematron.enginefactory.SchematronEngineResource;
@@ -171,6 +172,14 @@ public class Schematron extends AbstractSchematronTask
   private String m_sXsltProcessor;
 
   /**
+   * The XSLT version: <code>1.0</code>, <code>2.0</code> or <code>3.0</code>. For the engine
+   * <code>pure-xslt</code> the version of the generated XSLT (default: <code>3.0</code>). For the
+   * engine <code>xslt</code> the version the XSLT is written for (default: no check). Ignored by the
+   * other engines.
+   */
+  private String m_sXsltVersion;
+
+  /**
    * The collection for resources (like FileSets etc.) which are to be validated.
    */
   private final ICommonsList <ResourceCollection> m_aResCollections = new CommonsArrayList <> ();
@@ -292,6 +301,21 @@ public class Schematron extends AbstractSchematronTask
   {
     m_sXsltProcessor = sXsltProcessor;
     _debug ("XSLT processor set to '" + sXsltProcessor + "'");
+  }
+
+  /**
+   * @param sXsltVersion
+   *        The XSLT version (<code>1.0</code>, <code>2.0</code> or <code>3.0</code>). For the engine
+   *        <code>pure-xslt</code> the version of the generated XSLT, for the engine
+   *        <code>xslt</code> the version the XSLT is written for: the XSLT processor must support
+   *        at least this version, and the XSLT must declare this or a lower version. Ignored by the
+   *        other engines. May be <code>null</code> for the default.
+   * @since 11.2.0
+   */
+  public void setXsltVersion (@Nullable final String sXsltVersion)
+  {
+    m_sXsltVersion = sXsltVersion;
+    _debug ("XSLT version set to '" + sXsltVersion + "'");
   }
 
   /**
@@ -597,12 +621,14 @@ public class Schematron extends AbstractSchematronTask
 
     // The XSLT processor of the XSLT based engines
     ISchematronXsltProcessor aXsltProcessor = null;
+    EXsltVersion eXsltVersion = null;
     if (bCanRun)
       try
       {
         aXsltProcessor = SchematronEngineFactory.getXsltProcessor (m_eSchematronProcessingEngine, m_sXsltProcessor);
         if (aXsltProcessor != null)
           _debug ("Using the XSLT processor '" + aXsltProcessor.getID () + "'");
+        eXsltVersion = SchematronEngineFactory.getXsltVersion (m_sXsltVersion);
       }
       catch (final IllegalArgumentException | IllegalStateException ex)
       {
@@ -626,7 +652,8 @@ public class Schematron extends AbstractSchematronTask
                                                                                 .setForceCacheResult (m_bForceCacheResult)
                                                                                 .setLenient (m_bLenient)
                                                                                 .setURIResolver (getURIResolver ())
-                                                                                .setEntityResolver (getEntityResolver ());
+                                                                                .setEntityResolver (getEntityResolver ())
+                                                                                .setXsltVersion (eXsltVersion);
       final SchematronEngineResource aSch = SchematronEngineFactory.createResource (m_aSchematronFile, aSettings);
 
       final Locale aDisplayLocale = Locale.US;

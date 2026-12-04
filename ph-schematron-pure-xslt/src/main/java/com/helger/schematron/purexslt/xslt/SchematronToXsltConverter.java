@@ -125,7 +125,7 @@ public final class SchematronToXsltConverter
    * @param eVersion
    *        The version. May not be <code>null</code>.
    * @return this
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
   public SchematronToXsltConverter setXsltVersion (@NonNull final EXsltVersion eVersion)
@@ -142,10 +142,10 @@ public final class SchematronToXsltConverter
    * @param eVersion
    *        The version. May not be <code>null</code>.
    * @return this
-   * @deprecated since 11.1.1 - use {@link #setXsltVersion(EXsltVersion)} instead.
+   * @deprecated since 11.2.0 - use {@link #setXsltVersion(EXsltVersion)} instead.
    */
   @NonNull
-  @Deprecated (forRemoval = true, since = "11.1.1")
+  @Deprecated (forRemoval = true, since = "11.2.0")
   public SchematronToXsltConverter setXsltVersion (@NonNull final EPureXsltVersion eVersion)
   {
     ValueEnforcer.notNull (eVersion, "XsltVersion");

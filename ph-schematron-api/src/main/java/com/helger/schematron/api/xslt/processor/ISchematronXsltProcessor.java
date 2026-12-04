@@ -174,7 +174,7 @@ public interface ISchematronXsltProcessor extends IHasID <String>
    *         stylesheets of all lower versions, XSLT 1.0 stylesheets with the backwards compatible
    *         behaviour. Never <code>null</code>. The default is {@link EXsltVersion#XSLT_3_0}, as
    *         supported by Saxon and phoxtrot.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
   default EXsltVersion getMaxSupportedXsltVersion ()
@@ -189,7 +189,7 @@ public interface ISchematronXsltProcessor extends IHasID <String>
    *        The XSLT version to check. May not be <code>null</code>.
    * @return <code>true</code> if the version is not higher than
    *         {@link #getMaxSupportedXsltVersion()}.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   default boolean isXsltVersionSupported (@NonNull final EXsltVersion eXsltVersion)
   {

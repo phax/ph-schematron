@@ -48,6 +48,7 @@ import com.helger.collection.commons.ICommonsMap;
 import com.helger.diagnostics.error.IError;
 import com.helger.schematron.CSchematron;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.enginefactory.SchematronCatalogHelper;
 import com.helger.schematron.enginefactory.SchematronEngineFactory;
@@ -244,6 +245,17 @@ public final class SchematronValidationMojo extends AbstractMojo
   private String m_sXsltProcessor;
 
   /**
+   * The XSLT version: <code>1.0</code>, <code>2.0</code> or <code>3.0</code>. For the engine
+   * <code>pure-xslt</code> the version of the generated XSLT (default: <code>3.0</code>). For the
+   * engine <code>xslt</code> the version the XSLT is written for: the XSLT processor must support
+   * at least this version, and the XSLT must declare this or a lower version (default: no check).
+   * Ignored by the other engines.
+   */
+  @Parameter (name = "xsltVersion")
+  @Since ("11.2.0")
+  private String m_sXsltVersion;
+
+  /**
    * <code>true</code> to fail a file that contains at least one Schematron error, also if the file
    * is expected to be invalid.
    */
@@ -304,6 +316,13 @@ public final class SchematronValidationMojo extends AbstractMojo
     m_sXsltProcessor = sXsltProcessor;
     if (getLog ().isDebugEnabled ())
       getLog ().debug ("XSLT processor set to '" + sXsltProcessor + "'");
+  }
+
+  public void setXsltVersion (@Nullable final String sXsltVersion)
+  {
+    m_sXsltVersion = sXsltVersion;
+    if (getLog ().isDebugEnabled ())
+      getLog ().debug ("XSLT version set to '" + sXsltVersion + "'");
   }
 
   public void setXmlDirectory (@NonNull final File aDir)
@@ -595,12 +614,14 @@ public final class SchematronValidationMojo extends AbstractMojo
     }
 
     final ISchematronXsltProcessor aXsltProcessor;
+    final EXsltVersion eXsltVersion;
     final CatalogResolver aCatalogResolver;
     try
     {
       aXsltProcessor = SchematronEngineFactory.getXsltProcessor (eEngine, m_sXsltProcessor);
       if (aXsltProcessor != null)
         getLog ().debug ("Using the XSLT processor '" + aXsltProcessor.getID () + "'");
+      eXsltVersion = SchematronEngineFactory.getXsltVersion (m_sXsltVersion);
       aCatalogResolver = SchematronCatalogHelper.createCatalogResolver (m_aCatalogFiles == null ? null
                                                                                                 : Arrays.asList (m_aCatalogFiles));
     }
@@ -617,7 +638,8 @@ public final class SchematronValidationMojo extends AbstractMojo
                                                                               .setForceCacheResult (m_bForceCacheResult)
                                                                               .setLenient (m_bLenient)
                                                                               .setURIResolver (aCatalogResolver)
-                                                                              .setEntityResolver (aCatalogResolver);
+                                                                              .setEntityResolver (aCatalogResolver)
+                                                                              .setXsltVersion (eXsltVersion);
     final SchematronEngineResource aSch = SchematronEngineFactory.createResource (m_aSchematronFile, aSettings);
     for (final IError aError : aSch.errors ())
       PluginErrorListener.logIError (buildContext, m_aSchematronFile, aError);

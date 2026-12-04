@@ -89,8 +89,51 @@ public final class ConvertCommandTest
   }
 
   @Test
+  public void testXsltVersion ()
+  {
+    // pure-xslt: the version of the generated XSLT
+    for (final String sVersion : new String [] { "1.0", "2.0", "3.0" })
+    {
+      final CliResult aResult = CliRunner.run ("convert",
+                                               "-e",
+                                               "pure-xslt",
+                                               "--xslt-version",
+                                               sVersion,
+                                               "-o",
+                                               "-",
+                                               DIR + "levels.sch");
+      assertEquals (aResult.err (), SchematronCli.EXIT_OK, aResult.exitCode ());
+      assertTrue (sVersion, aResult.out ().contains ("version=\"" + sVersion + "\""));
+    }
+
+    // xslt: the created XSLT 3.0 is fine for 3.0, but not for 2.0
+    final File aOutDir = m_aTempFolder.getRoot ();
+    CliResult aResult = CliRunner.run ("convert", "-e", "pure-xslt", "-o", aOutDir.getPath (), DIR + "levels.sch");
+    assertEquals (aResult.err (), SchematronCli.EXIT_OK, aResult.exitCode ());
+    final File aXslt = new File (aOutDir, "levels.xslt");
+    aResult = CliRunner.run ("validate",
+                             "-e",
+                             "xslt",
+                             "--xslt-version",
+                             "3",
+                             "-s",
+                             aXslt.getPath (),
+                             DIR + "valid.xml",
+                             "--expect-invalid",
+                             DIR + "error.xml");
+    assertEquals (aResult.err (), SchematronCli.EXIT_OK, aResult.exitCode ());
+    aResult = CliRunner.run ("validate", "-e", "xslt", "--xslt-version", "2.0", "-s", aXslt.getPath (), DIR + "valid.xml");
+    assertEquals (aResult.err (), SchematronCli.EXIT_ERROR, aResult.exitCode ());
+    assertTrue (aResult.err (), aResult.err ().contains ("declares XSLT 3.0, but at most XSLT 2.0 is expected"));
+  }
+
+  @Test
   public void testUsageErrors ()
   {
+    // Unknown XSLT version
+    assertEquals (SchematronCli.EXIT_USAGE,
+                  CliRunner.run ("convert", "-e", "pure-xslt", "--xslt-version", "4.0", "-o", "-", DIR + "levels.sch")
+                           .exitCode ());
     // Engine that cannot create an XSLT
     assertEquals (SchematronCli.EXIT_USAGE, CliRunner.run ("convert", "-e", "pure-xpath", "-o", "-", DIR + "levels.sch").exitCode ());
     // Standard output needs exactly one file

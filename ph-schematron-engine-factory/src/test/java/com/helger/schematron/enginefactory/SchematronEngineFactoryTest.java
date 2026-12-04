@@ -33,6 +33,8 @@ import org.w3c.dom.Document;
 import com.helger.diagnostics.error.list.IErrorList;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.schematron.ESchematronEngine;
+import com.helger.schematron.EXsltVersion;
+import com.helger.schematron.api.xslt.XsltStylesheetVersionHelper;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
 import com.helger.schematron.phoxtrot.PhoxtrotXsltProcessor;
@@ -151,7 +153,71 @@ public final class SchematronEngineFactoryTest
           _assertValidatesCorrectly (SchematronEngineFactory.createResource (aXsltFile,
                                                                              new SchematronEngineSettings ().setEngine (ESchematronEngine.XSLT_PREBUILT)
                                                                                                             .setXsltProcessor (aProcessor)));
+
+          // The XSLT version check: the declared version and all newer ones are fine (an XSLT 1.0
+          // stylesheet runs with the backwards compatible behaviour), older ones are not
+          final EXsltVersion eDeclared = EXsltVersion.getFromDeclaredVersionOrNull (XsltStylesheetVersionHelper.getDeclaredVersion (aXslt));
+          assertNotNull (eEngine.getID (), eDeclared);
+          for (final EXsltVersion eExpected : EXsltVersion.values ())
+          {
+            final SchematronEngineResource aRes = SchematronEngineFactory.createResource (aXsltFile,
+                                                                                          new SchematronEngineSettings ().setEngine (ESchematronEngine.XSLT_PREBUILT)
+                                                                                                                         .setXsltProcessor (aProcessor)
+                                                                                                                         .setXsltVersion (eExpected));
+            if (eDeclared.isLE (eExpected))
+              _assertValidatesCorrectly (aRes);
+            else
+            {
+              assertTrue (eEngine.getID () + " as " + eExpected.getID (), aRes.hasAnyError ());
+              assertFalse (aRes.resource ().isValidSchematron ());
+            }
+          }
         }
+  }
+
+  @Test
+  public void testPureXsltVersion () throws Exception
+  {
+    for (final ISchematronXsltProcessor aProcessor : SchematronXsltProcessorRegistry.getAllProcessors ())
+      for (final EXsltVersion eVersion : EXsltVersion.values ())
+      {
+        final SchematronEngineSettings aSettings = new SchematronEngineSettings ().setEngine (ESchematronEngine.PURE_XSLT)
+                                                                                  .setXsltProcessor (aProcessor)
+                                                                                  .setXsltVersion (eVersion);
+        _assertValidatesCorrectly (SchematronEngineFactory.createResource (SCH, aSettings));
+
+        final Document aXslt = SchematronEngineFactory.createXsltDocument (new FileSystemResource (SCH), aSettings, null);
+        assertNotNull (aXslt);
+        assertEquals (eVersion.getID (), XsltStylesheetVersionHelper.getDeclaredVersion (aXslt));
+      }
+
+    // Default
+    final Document aXslt = SchematronEngineFactory.createXsltDocument (new FileSystemResource (SCH),
+                                                                       new SchematronEngineSettings ().setEngine (ESchematronEngine.PURE_XSLT),
+                                                                       null);
+    assertNotNull (aXslt);
+    assertEquals (EXsltVersion.DEFAULT.getID (), XsltStylesheetVersionHelper.getDeclaredVersion (aXslt));
+  }
+
+  @Test
+  public void testGetXsltVersion ()
+  {
+    assertNull (SchematronEngineFactory.getXsltVersion (null));
+    assertNull (SchematronEngineFactory.getXsltVersion (""));
+    assertNull (SchematronEngineFactory.getXsltVersion ("  "));
+    assertEquals (EXsltVersion.XSLT_1_0, SchematronEngineFactory.getXsltVersion ("1.0"));
+    assertEquals (EXsltVersion.XSLT_2_0, SchematronEngineFactory.getXsltVersion ("2"));
+    assertEquals (EXsltVersion.XSLT_3_0, SchematronEngineFactory.getXsltVersion (" 3.0 "));
+    try
+    {
+      SchematronEngineFactory.getXsltVersion ("4.0");
+      fail ();
+    }
+    catch (final IllegalArgumentException ex)
+    {
+      // expected
+      assertTrue (ex.getMessage (), ex.getMessage ().contains ("'1.0', '2.0', '3.0'"));
+    }
   }
 
   @Test

@@ -47,6 +47,7 @@ import com.helger.base.concurrent.SimpleLock;
 import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.string.StringHelper;
 import com.helger.base.tostring.ToStringGenerator;
+import com.helger.diagnostics.error.SingleError;
 import com.helger.io.resource.ClassPathResource;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.io.resource.IReadableResource;
@@ -145,9 +146,10 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   /**
    * @return The XSLT version used for stylesheet generation. Never <code>null</code>. Participates
    *         in the cache key.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
+  @ChangeNextMajorRelease ("Remove - getXsltVersion returns EXsltVersion")
   public EXsltVersion getGeneralXsltVersion ()
   {
     return m_eXsltVersion;
@@ -156,10 +158,10 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   /**
    * @return The XSLT version used for stylesheet generation. Never <code>null</code>. Participates
    *         in the cache key.
-   * @deprecated since 11.1.1 - use {@link #getGeneralXsltVersion()} instead.
+   * @deprecated since 11.2.0 - use {@link #getGeneralXsltVersion()} instead.
    */
   @NonNull
-  @Deprecated (forRemoval = true, since = "11.1.1")
+  @Deprecated (forRemoval = true, since = "11.2.0")
   @ChangeNextMajorRelease ("Return EXsltVersion")
   public EPureXsltVersion getXsltVersion ()
   {
@@ -260,6 +262,31 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   }
 
   /**
+   * Check that the XSLT processor supports the XSLT version of the stylesheet to generate. A failed
+   * check is reported to the error handler.
+   *
+   * @throws SchematronException
+   *         If the XSLT processor does not support the XSLT version
+   * @since 11.2.0
+   */
+  void checkXsltVersionSupported () throws SchematronException
+  {
+    if (!m_aXsltProcessor.isXsltVersionSupported (m_eXsltVersion))
+    {
+      final String sMsg = "The XSLT processor '" +
+                          m_aXsltProcessor.getID () +
+                          "' supports at most XSLT " +
+                          m_aXsltProcessor.getMaxSupportedXsltVersion ().getID () +
+                          ", but the pure XSLT stylesheet of '" +
+                          m_aResource.getResourceID () +
+                          "' is to be generated as XSLT " +
+                          m_eXsltVersion.getID ();
+      m_aErrorHandler.handleError (SingleError.builderError ().errorText (sMsg).build ());
+      throw new SchematronException (sMsg);
+    }
+  }
+
+  /**
    * Generate the XSLT from the Schematron and compile it with the XSLT processor of this config.
    * The SVRL <code>location</code> is computed with the linear location functions if the processor
    * has all of them (see {@link ISchematronXsltProcessor#isAllLocationFunctionsAvailable()}),
@@ -273,6 +300,8 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   @NonNull
   public ISchematronXSLTBasedProvider compile () throws SchematronException
   {
+    checkXsltVersionSupported ();
+
     final PSReader aReader = new PSReader (m_aResource, m_aErrorHandler, m_aEntityResolver);
     aReader.setPreserveLetBodyElements (true);
     final PSSchema aRaw = aReader.readSchema ();
@@ -605,7 +634,7 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
      * @param e
      *        The XSLT version. May not be <code>null</code>.
      * @return this for chaining
-     * @since 11.1.1
+     * @since 11.2.0
      */
     @NonNull
     public Builder xsltVersion (@NonNull final EXsltVersion e)
@@ -621,10 +650,10 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
      * @param e
      *        The XSLT version. May not be <code>null</code>.
      * @return this for chaining
-     * @deprecated since 11.1.1 - use {@link #xsltVersion(EXsltVersion)} instead.
+     * @deprecated since 11.2.0 - use {@link #xsltVersion(EXsltVersion)} instead.
      */
     @NonNull
-    @Deprecated (forRemoval = true, since = "11.1.1")
+    @Deprecated (forRemoval = true, since = "11.2.0")
     public Builder xsltVersion (@NonNull final EPureXsltVersion e)
     {
       ValueEnforcer.notNull (e, "XsltVersion");

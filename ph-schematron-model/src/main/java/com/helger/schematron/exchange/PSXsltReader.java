@@ -46,6 +46,7 @@ import com.helger.io.resource.IReadableResource;
 import com.helger.schematron.CSchematron;
 import com.helger.schematron.CSchematronXML;
 import com.helger.schematron.ESchematronVersion;
+import com.helger.schematron.EXsltVersion;
 import com.helger.schematron.model.PSAssertReport;
 import com.helger.schematron.model.PSDiagnostic;
 import com.helger.schematron.model.PSDiagnostics;
@@ -620,9 +621,9 @@ public class PSXsltReader
                                          @NonNull final IMicroElement eOutput)
   {
     final PSSchema ret = new PSSchema (aResource);
-    final String sXsltVersion = eStylesheet.getAttributeValue (ATTR_VERSION);
+    final EXsltVersion eXsltVersion = EXsltVersion.getFromDeclaredVersionOrNull (eStylesheet.getAttributeValue (ATTR_VERSION));
     // SchXslt2 creates XSLT 3.0 even for the xslt2 query binding
-    if ("2.0".equals (sXsltVersion) || "3.0".equals (sXsltVersion))
+    if (eXsltVersion != null && !eXsltVersion.isLT (EXsltVersion.XSLT_2_0))
       ret.setQueryBinding ("xslt2");
     final String sSchemaVersion = eOutput.getAttributeValue (CSchematronXML.ATTR_SCHEMA_VERSION);
     if (StringHelper.isNotEmpty (sSchemaVersion))

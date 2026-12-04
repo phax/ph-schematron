@@ -124,7 +124,9 @@ public final class PhoxtrotXsltProcessor implements ISchematronXsltProcessorSpi
   @NonNull
   public EXsltVersion getMaxSupportedXsltVersion ()
   {
-    // XSLT 3.0, XSLT 1.0 stylesheets with the backwards compatible behaviour (claimed by default)
+    // XSLT 3.0, XSLT 1.0 stylesheets with the backwards compatible behaviour. phoxtrot claims it by
+    // default (XsltCompileOptions.DEFAULT_BACKWARDS_COMPATIBLE_CLAIM); a transformer factory
+    // customizer can switch it off with PhoxtrotTransformerFactory.ATTR_BACKWARDS_COMPATIBLE
     return EXsltVersion.XSLT_3_0;
   }
 

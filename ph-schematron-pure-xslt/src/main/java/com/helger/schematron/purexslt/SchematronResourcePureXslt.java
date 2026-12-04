@@ -263,9 +263,10 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
   /**
    * @return The XSLT language version written to the generated stylesheet's {@code version}
    *         attribute. Never <code>null</code>; defaults to {@link EXsltVersion#DEFAULT}.
-   * @since 11.1.1
+   * @since 11.2.0
    */
   @NonNull
+  @ChangeNextMajorRelease ("Remove - getXsltVersion returns EXsltVersion")
   public final EXsltVersion getGeneralXsltVersion ()
   {
     return m_eXsltVersion;
@@ -274,10 +275,10 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
   /**
    * @return The XSLT language version written to the generated stylesheet's {@code version}
    *         attribute. Never <code>null</code>.
-   * @deprecated since 11.1.1 - use {@link #getGeneralXsltVersion()} instead.
+   * @deprecated since 11.2.0 - use {@link #getGeneralXsltVersion()} instead.
    */
   @NonNull
-  @Deprecated (forRemoval = true, since = "11.1.1")
+  @Deprecated (forRemoval = true, since = "11.2.0")
   @ChangeNextMajorRelease ("Return EXsltVersion")
   public final EPureXsltVersion getXsltVersion ()
   {
@@ -431,6 +432,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
     }
 
     // Inline path - bypasses the cache, exposes each pipeline phase to telemetry.
+    aConfig.checkXsltVersionSupported ();
     final PSSchema aRaw = _phase (CSchematronTelemetry.SPAN_PARSE, this::getOrReadSchema);
 
     final PSPreprocessor aPreprocessor = PSPreprocessor.createPreprocessorWithoutInformationLoss (PureXsltQueryBindingTransform.getInstance ());
@@ -921,7 +923,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
      * @param e
      *        The XSLT version for the generated stylesheet. May not be <code>null</code>.
      * @return this for chaining
-     * @since 11.1.1
+     * @since 11.2.0
      */
     @NonNull
     public Builder xsltVersion (@NonNull final EXsltVersion e)
@@ -935,10 +937,10 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
      * @param e
      *        The XSLT version for the generated stylesheet. May not be <code>null</code>.
      * @return this for chaining
-     * @deprecated since 11.1.1 - use {@link #xsltVersion(EXsltVersion)} instead.
+     * @deprecated since 11.2.0 - use {@link #xsltVersion(EXsltVersion)} instead.
      */
     @NonNull
-    @Deprecated (forRemoval = true, since = "11.1.1")
+    @Deprecated (forRemoval = true, since = "11.2.0")
     public Builder xsltVersion (@NonNull final EPureXsltVersion e)
     {
       ValueEnforcer.notNull (e, "XsltVersion");
