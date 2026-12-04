@@ -146,6 +146,7 @@ public final class SchematronToXsltConverter
    */
   @NonNull
   @Deprecated (forRemoval = true, since = "11.2.0")
+  @SuppressWarnings ("removal")
   public SchematronToXsltConverter setXsltVersion (@NonNull final EPureXsltVersion eVersion)
   {
     ValueEnforcer.notNull (eVersion, "XsltVersion");

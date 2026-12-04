@@ -146,7 +146,7 @@ public final class SchematronEngineFactory
   @Nullable
   public static EXsltVersion getXsltVersion (@Nullable final String sXsltVersion)
   {
-    if (StringHelper.isEmptyAfterTrim (sXsltVersion))
+    if (StringHelper.isBlank (sXsltVersion))
       return null;
     final EXsltVersion ret = EXsltVersion.getFromDeclaredVersionOrNull (sXsltVersion);
     if (ret == null)
@@ -294,8 +294,9 @@ public final class SchematronEngineFactory
    * @param aSchematronResource
    *        The Schematron to convert. May not be <code>null</code>.
    * @param aSettings
-   *        The settings to use. The engine must be one where {@link #isXsltCreating(ESchematronEngine)}
-   *        is <code>true</code>. May not be <code>null</code>.
+   *        The settings to use. The engine must be one where
+   *        {@link #isXsltCreating(ESchematronEngine)} is <code>true</code>. May not be
+   *        <code>null</code>.
    * @param aErrorListener
    *        The error listener of the XSLT pipeline. May be <code>null</code>.
    * @return <code>null</code> if the Schematron is invalid.
@@ -307,8 +308,7 @@ public final class SchematronEngineFactory
   @Nullable
   public static Document createXsltDocument (@NonNull final IReadableResource aSchematronResource,
                                              @NonNull final SchematronEngineSettings aSettings,
-                                             @Nullable final ErrorListener aErrorListener) throws TransformerException,
-                                                                                           SchematronException
+                                             @Nullable final ErrorListener aErrorListener) throws TransformerException, SchematronException
   {
     ValueEnforcer.notNull (aSchematronResource, "SchematronResource");
     ValueEnforcer.notNull (aSettings, "Settings");

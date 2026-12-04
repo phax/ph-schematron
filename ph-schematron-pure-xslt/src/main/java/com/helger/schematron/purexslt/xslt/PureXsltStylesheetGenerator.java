@@ -108,8 +108,8 @@ public final class PureXsltStylesheetGenerator
   public static final String PATH_MODE = "phsch-path";
 
   /**
-   * The XPath expression for the {@code documents} attribute of {@code svrl:active-pattern}: the URI
-   * of the validated document, or the empty string if it is unknown. Requires XPath&nbsp;2.0.
+   * The XPath expression for the {@code documents} attribute of {@code svrl:active-pattern}: the
+   * URI of the validated document, or the empty string if it is unknown. Requires XPath&nbsp;2.0.
    */
   private static final String DOCUMENTS_SELECT = "string((document-uri(/), base-uri(/))[1])";
 
@@ -292,7 +292,8 @@ public final class PureXsltStylesheetGenerator
         {
           case final IMicroElement aChildElem -> _appendMicroAsDom (aDomElem, aChildElem);
           case final IMicroText aText -> aDomElem.appendChild (aDoc.createTextNode (aText.getData ().toString ()));
-          case final IMicroCDATA aCDATA -> aDomElem.appendChild (aDoc.createCDATASection (aCDATA.getData ().toString ()));
+          case final IMicroCDATA aCDATA -> aDomElem.appendChild (aDoc.createCDATASection (aCDATA.getData ()
+                                                                                                .toString ()));
           default -> LOGGER.warn ("Skipping unsupported foreign node " + aChild.getClass ().getSimpleName ());
         }
       }
@@ -405,7 +406,8 @@ public final class PureXsltStylesheetGenerator
         aActive.setAttribute ("id", aPattern.getID ());
       if (StringHelper.isNotEmpty (aPattern.getRole ()))
         aActive.setAttribute ("role", _escapeAttrValue (aPattern.getRole ()));
-      // The URI of the validated document, like the ISO Schematron XSLT and SchXslt do. XSLT 1.0 has
+      // The URI of the validated document, like the ISO Schematron XSLT and SchXslt do. XSLT 1.0
+      // has
       // no function for it.
       if (!eVersion.isLT (EXsltVersion.XSLT_2_0))
       {
@@ -929,14 +931,12 @@ public final class PureXsltStylesheetGenerator
    *        <code>true</code> to use the {@link CSchematronLocationFunctions} extension functions.
    * @return The attribute value template for the SVRL {@code location} attribute: {@code fn:path()}
    *         (or {@code phsch:fn-path()} if native) for XSLT&nbsp;3.0, the generated
-   *         {@code phsch:path} function for XSLT&nbsp;2.x, or
-   *         <code>null</code> for XSLT&nbsp;1.x (which cannot express this as an AVT and instead
-   *         computes the location via the {@link #PATH_MODE} templates - see
-   *         {@link #_appendAssertReport}).
+   *         {@code phsch:path} function for XSLT&nbsp;2.x, or <code>null</code> for XSLT&nbsp;1.x
+   *         (which cannot express this as an AVT and instead computes the location via the
+   *         {@link #PATH_MODE} templates - see {@link #_appendAssertReport}).
    */
   @Nullable
-  private static String _getLocationAttrValue (@NonNull final EXsltVersion eVersion,
-                                               final boolean bNativeLocation)
+  private static String _getLocationAttrValue (@NonNull final EXsltVersion eVersion, final boolean bNativeLocation)
   {
     if (!eVersion.isLT (EXsltVersion.XSLT_3_0))
       return bNativeLocation ? "{" + PATH_FUNC_PREFIX + ":" + CSchematronLocationFunctions.LOCAL_NAME_FN_PATH + "(.)}"
@@ -987,8 +987,7 @@ public final class PureXsltStylesheetGenerator
    * The generated path uses the {@code *[local-name()=...]} predicate form so it is resolvable
    * without in-scope prefixes and stays within XPath 1.0.
    */
-  private static void _appendPathModeTemplatesXslt1 (@NonNull final Element aStylesheet,
-                                                     final boolean bNativeLocation)
+  private static void _appendPathModeTemplatesXslt1 (@NonNull final Element aStylesheet, final boolean bNativeLocation)
   {
     // <xsl:template match="*" mode="phsch-path">
     {
@@ -1007,8 +1006,10 @@ public final class PureXsltStylesheetGenerator
       _addXsltValueOf (aWhen, "name()");
       _addXsltText (aWhen, "[");
       _addXsltValueOf (aWhen,
-                       bNativeLocation ? PATH_FUNC_PREFIX + ":" + CSchematronLocationFunctions.LOCAL_NAME_INDEX_BY_NAME + "(.)"
-                                       : "1+count(preceding-sibling::*[name()=name(current())])");
+                       bNativeLocation ? PATH_FUNC_PREFIX +
+                                         ":" +
+                                         CSchematronLocationFunctions.LOCAL_NAME_INDEX_BY_NAME +
+                                         "(.)" : "1+count(preceding-sibling::*[name()=name(current())])");
       _addXsltText (aWhen, "]");
 
       final Element aOtherwise = _addXsltChild (aChoose, "otherwise");
@@ -1019,7 +1020,10 @@ public final class PureXsltStylesheetGenerator
       _addXsltText (aOtherwise, "']");
       _addXsltText (aOtherwise, "[");
       _addXsltValueOf (aOtherwise,
-                       bNativeLocation ? PATH_FUNC_PREFIX + ":" + CSchematronLocationFunctions.LOCAL_NAME_INDEX_BY_NS_NAME + "(.)"
+                       bNativeLocation ? PATH_FUNC_PREFIX +
+                                         ":" +
+                                         CSchematronLocationFunctions.LOCAL_NAME_INDEX_BY_NS_NAME +
+                                         "(.)"
                                        : "1+count(preceding-sibling::*[local-name()=local-name(current()) and namespace-uri()=namespace-uri(current())])");
       _addXsltText (aOtherwise, "]");
     }
@@ -1066,8 +1070,8 @@ public final class PureXsltStylesheetGenerator
    *        <code>true</code> to compute the SVRL {@code location} attribute with the
    *        {@link CSchematronLocationFunctions} extension functions, which take linear time. Such a
    *        stylesheet only runs on an XSLT processor that has all of them (see
-   *        {@link com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor#isAllLocationFunctionsAvailable()}). Use
-   *        <code>false</code> for a portable stylesheet.
+   *        {@link com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor#isAllLocationFunctionsAvailable()}).
+   *        Use <code>false</code> for a portable stylesheet.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
    * @since 11.2.0
    */
@@ -1204,6 +1208,7 @@ public final class PureXsltStylesheetGenerator
    */
   @NonNull
   @Deprecated (forRemoval = true, since = "11.2.0")
+  @SuppressWarnings ("removal")
   public static Document generate (@NonNull final PSSchema aSchema,
                                    @Nullable final String sPhase,
                                    @NonNull final EPureXsltVersion eVersion,
@@ -1230,6 +1235,7 @@ public final class PureXsltStylesheetGenerator
    */
   @NonNull
   @Deprecated (forRemoval = true, since = "11.2.0")
+  @SuppressWarnings ("removal")
   public static Document generate (@NonNull final PSSchema aSchema,
                                    @Nullable final String sPhase,
                                    @NonNull final EPureXsltVersion eVersion)

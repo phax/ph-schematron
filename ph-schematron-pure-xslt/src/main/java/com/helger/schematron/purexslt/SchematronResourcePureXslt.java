@@ -104,9 +104,9 @@ import com.helger.xml.transform.LoggingTransformErrorListener;
  * {@code <sch:extends>} on rules and {@code <sch:include>} (the last three expanded by
  * {@link PSPreprocessor} before XSLT generation). XSLT extensions ({@code <xsl:function>},
  * {@code <xsl:include>}, {@code <xsl:key>}, ...) declared at schema level are passed through to the
- * generated stylesheet so the XSLT processor compiles them as-is. Rich text spans ({@code <sch:emph>} /
- * {@code <sch:dir>} / {@code <sch:span>}) and {@code <sch:property>} references are not yet
- * handled.
+ * generated stylesheet so the XSLT processor compiles them as-is. Rich text spans
+ * ({@code <sch:emph>} / {@code <sch:dir>} / {@code <sch:span>}) and {@code <sch:property>}
+ * references are not yet handled.
  *
  * @author Philip Helger
  * @since 10.0.0
@@ -280,6 +280,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
   @NonNull
   @Deprecated (forRemoval = true, since = "11.2.0")
   @ChangeNextMajorRelease ("Return EXsltVersion")
+  @SuppressWarnings ("removal")
   public final EPureXsltVersion getXsltVersion ()
   {
     return EPureXsltVersion.getFromXsltVersion (m_eXsltVersion);
@@ -941,6 +942,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
      */
     @NonNull
     @Deprecated (forRemoval = true, since = "11.2.0")
+    @SuppressWarnings ("removal")
     public Builder xsltVersion (@NonNull final EPureXsltVersion e)
     {
       ValueEnforcer.notNull (e, "XsltVersion");
@@ -990,9 +992,9 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
      * <code>fn:current-date()</code> and <code>fn:current-time()</code>) for each validation. The
      * clock is read once per validation, and the offset of its time zone at that instant is the
      * implicit time zone of the transformation, which applies to all date and time values without a
-     * time zone. Use e.g. <code>Clock.system (ZoneId.of ("Asia/Riyadh"))</code> for the time zone of
-     * the rules, or <code>Clock.fixed (...)</code> for a fixed point in time. It is a setting of the
-     * execution, so it does not affect the compilation or the cache.
+     * time zone. Use e.g. <code>Clock.system (ZoneId.of ("Asia/Riyadh"))</code> for the time zone
+     * of the rules, or <code>Clock.fixed (...)</code> for a fixed point in time. It is a setting of
+     * the execution, so it does not affect the compilation or the cache.
      *
      * @param a
      *        The clock to use, or <code>null</code> for the default of the XSLT processor (the
@@ -1056,8 +1058,8 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
     }
 
     /**
-     * Build the resource and eagerly compile without using any cache. The compiled XSLT is kept
-     * in the resource, so subsequent validation calls do not compile again. Useful as a fail-fast
+     * Build the resource and eagerly compile without using any cache. The compiled XSLT is kept in
+     * the resource, so subsequent validation calls do not compile again. Useful as a fail-fast
      * verification at construction time.
      *
      * @return The configured resource. Never <code>null</code>.

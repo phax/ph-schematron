@@ -163,6 +163,7 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
   @NonNull
   @Deprecated (forRemoval = true, since = "11.2.0")
   @ChangeNextMajorRelease ("Return EXsltVersion")
+  @SuppressWarnings ("removal")
   public EPureXsltVersion getXsltVersion ()
   {
     return EPureXsltVersion.getFromXsltVersion (m_eXsltVersion);
@@ -344,7 +345,8 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
     aTFLock.lock ();
     try
     {
-      aTF.setErrorListener (m_aErrorListener != null ? m_aErrorListener : new LoggingTransformErrorListener (Locale.US));
+      aTF.setErrorListener (m_aErrorListener != null ? m_aErrorListener
+                                                     : new LoggingTransformErrorListener (Locale.US));
       if (m_aURIResolver != null)
         aTF.setURIResolver (m_aURIResolver);
       return aTF.newTemplates (new DOMSource (aXsltDoc));
@@ -654,6 +656,7 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
      */
     @NonNull
     @Deprecated (forRemoval = true, since = "11.2.0")
+    @SuppressWarnings ("removal")
     public Builder xsltVersion (@NonNull final EPureXsltVersion e)
     {
       ValueEnforcer.notNull (e, "XsltVersion");
