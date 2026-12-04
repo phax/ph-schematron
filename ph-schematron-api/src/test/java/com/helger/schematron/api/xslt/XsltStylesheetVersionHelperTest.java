@@ -181,8 +181,20 @@ public final class XsltStylesheetVersionHelperTest
                                                                         EXsltVersion.XSLT_3_0,
                                                                         EXsltVersion.XSLT_3_0));
 
+    // A package with a lower version (like in the W3C XSLT 3.0 test suite) still requires XSLT 3.0
+    final String sPackage20 = "<xsl:package xmlns:xsl='http://www.w3.org/1999/XSL/Transform' name='urn:test' version='2.0'/>";
+    assertEquals ("2.0", XsltStylesheetVersionHelper.getDeclaredVersion (_createString (sPackage20)));
+    assertNull (XsltStylesheetVersionHelper.getXsltVersionErrorMessage (_createString (sPackage20),
+                                                                        EXsltVersion.XSLT_3_0,
+                                                                        EXsltVersion.XSLT_3_0));
+    String sMsg = XsltStylesheetVersionHelper.getXsltVersionErrorMessage (_createString (sPackage20),
+                                                                          EXsltVersion.XSLT_2_0,
+                                                                          EXsltVersion.XSLT_3_0);
+    assertNotNull (sMsg);
+    assertTrue (sMsg, sMsg.contains ("is an xsl:package, which requires XSLT 3.0"));
+
     // Unknown or missing version
-    String sMsg = XsltStylesheetVersionHelper.getXsltVersionErrorMessage (_createStylesheet ("4.0"),
+    sMsg = XsltStylesheetVersionHelper.getXsltVersionErrorMessage (_createStylesheet ("4.0"),
                                                                           EXsltVersion.XSLT_3_0,
                                                                           EXsltVersion.XSLT_3_0);
     assertNotNull (sMsg);
@@ -252,6 +264,19 @@ public final class XsltStylesheetVersionHelperTest
                                                                         aEL));
     assertEquals (1, aEL.getErrorList ().size ());
     assertTrue (aEL.getErrorList ().getFirstOrNull ().getAsString (Locale.ROOT).contains ("supports at most XSLT 2.0"));
+
+    // A package with a lower version still requires XSLT 3.0
+    final Document aPackage20 = _createDocument ("<xsl:package xmlns:xsl='http://www.w3.org/1999/XSL/Transform' name='urn:test' version='2.0'/>");
+    aEL = new CollectingTransformErrorListener ();
+    assertFalse (XsltStylesheetVersionHelper.checkXsltProcessorSupport (aPackage20, "test", aMax20, aEL));
+    assertEquals (1, aEL.getErrorList ().size ());
+    assertTrue (aEL.getErrorList ().getFirstOrNull ().getAsString (Locale.ROOT).contains ("is an xsl:package, which requires XSLT 3.0"));
+    aEL = new CollectingTransformErrorListener ();
+    assertTrue (XsltStylesheetVersionHelper.checkXsltProcessorSupport (aPackage20,
+                                                                       "test",
+                                                                       new VersionOnlyXsltProcessor (EXsltVersion.XSLT_3_0),
+                                                                       aEL));
+    assertTrue (aEL.getErrorList ().isEmpty ());
 
     // No error listener
     assertFalse (XsltStylesheetVersionHelper.checkXsltProcessorSupport (_createDocument ("<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'/>"),

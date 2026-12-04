@@ -51,6 +51,18 @@ public final class XsltStylesheetVersionHelper
 {
   private static final Logger LOGGER = LoggerFactory.getLogger (XsltStylesheetVersionHelper.class);
 
+  /**
+   * The declared version of a stylesheet together with the information whether its root element is
+   * an <code>xsl:package</code>.
+   *
+   * @param version
+   *        The declared version. May be <code>null</code>.
+   * @param isPackage
+   *        <code>true</code> if the root element is an <code>xsl:package</code>.
+   */
+  private record DeclaredVersion (@Nullable String version, boolean isPackage)
+  {}
+
   private XsltStylesheetVersionHelper ()
   {}
 
@@ -71,20 +83,44 @@ public final class XsltStylesheetVersionHelper
            ("stylesheet".equals (sLocalName) || "transform".equals (sLocalName) || "package".equals (sLocalName));
   }
 
+  private static boolean _isXsltPackage (@Nullable final String sNamespaceURI, @Nullable final String sLocalName)
+  {
+    return CSchematron.NAMESPACE_URI_XSL.equals (sNamespaceURI) && "package".equals (sLocalName);
+  }
+
+  /**
+   * Get the XSLT version a processor needs to run a stylesheet. This is the declared version, except
+   * for an <code>xsl:package</code>: it was introduced in XSLT 3.0, so it requires XSLT 3.0 even if
+   * it declares a lower version (which only enables the backwards compatible behaviour of its
+   * content).
+   *
+   * @param eDeclared
+   *        The declared version. May not be <code>null</code>.
+   * @param bIsPackage
+   *        <code>true</code> if the root element is an <code>xsl:package</code>.
+   * @return The required version. Never <code>null</code>.
+   */
+  @NonNull
+  private static EXsltVersion _getRequiredVersion (@NonNull final EXsltVersion eDeclared, final boolean bIsPackage)
+  {
+    return bIsPackage && eDeclared.isLT (EXsltVersion.XSLT_3_0) ? EXsltVersion.XSLT_3_0 : eDeclared;
+  }
+
   /**
    * Read the declared version from the root element.
    *
    * @param aXSLTResource
    *        The stylesheet to read. May not be <code>null</code>.
-   * @return The declared version or <code>null</code> if the root element declares none.
+   * @return The declared version (<code>null</code> if the root element declares none) and whether
+   *         the root element is an <code>xsl:package</code>. Never <code>null</code>.
    * @throws IOException
    *         If the resource cannot be read
    * @throws XMLStreamException
    *         If the resource is no XML
    */
-  @Nullable
-  private static String _readDeclaredVersion (@NonNull final IReadableResource aXSLTResource) throws IOException,
-                                                                                                 XMLStreamException
+  @NonNull
+  private static DeclaredVersion _readDeclaredVersion (@NonNull final IReadableResource aXSLTResource) throws IOException,
+                                                                                                          XMLStreamException
   {
     try (final InputStream aIS = aXSLTResource.getInputStream ())
     {
@@ -105,7 +141,8 @@ public final class XsltStylesheetVersionHelper
               // A simplified stylesheet has the version in the XSLT namespace
               sVersion = aReader.getAttributeValue (CSchematron.NAMESPACE_URI_XSL, "version");
             }
-            return StringHelper.trim (sVersion);
+            return new DeclaredVersion (StringHelper.trim (sVersion),
+                                        _isXsltPackage (aReader.getNamespaceURI (), aReader.getLocalName ()));
           }
       }
       finally
@@ -132,7 +169,7 @@ public final class XsltStylesheetVersionHelper
   {
     try
     {
-      return _readDeclaredVersion (aXSLTResource);
+      return _readDeclaredVersion (aXSLTResource).version ();
     }
     catch (final IOException | XMLStreamException ex)
     {
@@ -194,7 +231,8 @@ public final class XsltStylesheetVersionHelper
   /**
    * Check if the XSLT processor supports the XSLT version that a created stylesheet declares (e.g.
    * the stylesheet that an engine created from a Schematron). A stylesheet that declares no version
-   * or an unknown one is left to the XSLT processor.
+   * or an unknown one is left to the XSLT processor. An <code>xsl:package</code> requires at least
+   * XSLT 3.0, because it was introduced in XSLT 3.0.
    *
    * @param aXsltDoc
    *        The created stylesheet. May not be <code>null</code>.
@@ -215,7 +253,13 @@ public final class XsltStylesheetVersionHelper
                                                    @Nullable final ErrorListener aErrorListener)
   {
     final EXsltVersion eDeclared = EXsltVersion.getFromDeclaredVersionOrNull (getDeclaredVersion (aXsltDoc));
-    if (eDeclared == null || aXsltProcessor.isXsltVersionSupported (eDeclared))
+    if (eDeclared == null)
+      return true;
+
+    final Element eRoot = aXsltDoc.getDocumentElement ();
+    final boolean bIsPackage = _isXsltPackage (eRoot.getNamespaceURI (), eRoot.getLocalName ());
+    final EXsltVersion eRequired = _getRequiredVersion (eDeclared, bIsPackage);
+    if (aXsltProcessor.isXsltVersionSupported (eRequired))
       return true;
 
     reportError (aErrorListener,
@@ -225,8 +269,10 @@ public final class XsltStylesheetVersionHelper
                                  aXsltProcessor.getMaxSupportedXsltVersion ().getID () +
                                  ", but the XSLT created from '" +
                                  sXsltDisplayName +
-                                 "' is XSLT " +
-                                 eDeclared.getID ());
+                                 "' " +
+                                 (eRequired == eDeclared ? "is XSLT " + eDeclared.getID ()
+                                                         : "is an xsl:package, which requires XSLT " +
+                                                           eRequired.getID ()));
     return false;
   }
 
@@ -235,7 +281,8 @@ public final class XsltStylesheetVersionHelper
    * capabilities. The expected version is the version the stylesheet is written for: the XSLT
    * processor must support at least this version, and the stylesheet may declare this or a lower
    * version, because a processor also runs older stylesheets (XSLT 1.0 with the backwards
-   * compatible behaviour).
+   * compatible behaviour). An <code>xsl:package</code> requires at least XSLT 3.0, whatever version
+   * it declares, because it was introduced in XSLT 3.0.
    *
    * @param aXSLTResource
    *        The stylesheet to check. May not be <code>null</code>.
@@ -257,10 +304,10 @@ public final class XsltStylesheetVersionHelper
              eExpectedVersion.getID () +
              " is required";
 
-    final String sDeclaredVersion;
+    final DeclaredVersion aDeclaredVersion;
     try
     {
-      sDeclaredVersion = _readDeclaredVersion (aXSLTResource);
+      aDeclaredVersion = _readDeclaredVersion (aXSLTResource);
     }
     catch (final IOException | XMLStreamException ex)
     {
@@ -269,6 +316,7 @@ public final class XsltStylesheetVersionHelper
              "' cannot be read: " +
              ex.getMessage ();
     }
+    final String sDeclaredVersion = aDeclaredVersion.version ();
     if (sDeclaredVersion == null)
       return "The XSLT stylesheet '" + aXSLTResource.getResourceID () + "' declares no XSLT version";
 
@@ -285,6 +333,16 @@ public final class XsltStylesheetVersionHelper
              aXSLTResource.getResourceID () +
              "' declares XSLT " +
              eDeclared.getID () +
+             ", but at most XSLT " +
+             eExpectedVersion.getID () +
+             " is expected";
+
+    final EXsltVersion eRequired = _getRequiredVersion (eDeclared, aDeclaredVersion.isPackage ());
+    if (!eRequired.isLE (eExpectedVersion))
+      return "The XSLT stylesheet '" +
+             aXSLTResource.getResourceID () +
+             "' is an xsl:package, which requires XSLT " +
+             eRequired.getID () +
              ", but at most XSLT " +
              eExpectedVersion.getID () +
              " is expected";
