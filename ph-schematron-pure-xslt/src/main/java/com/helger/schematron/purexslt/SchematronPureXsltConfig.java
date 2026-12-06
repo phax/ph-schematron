@@ -60,6 +60,7 @@ import com.helger.schematron.api.cache.ISchematronCompilation;
 import com.helger.schematron.api.cache.ISchematronCompilationCacheKey;
 import com.helger.schematron.api.telemetry.ISchematronTemplateTelemetry;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
+import com.helger.schematron.api.xslt.SchematronXSLTBaseURL;
 import com.helger.schematron.api.xslt.TransformerFactoryLocks;
 import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.api.xslt.processor.SchematronXsltProcessorRegistry;
@@ -326,7 +327,8 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
 
   /**
    * Compile a generated XSLT with the XSLT processor, the error listener and the URI resolver of
-   * this config, with tracing if telemetry is enabled.
+   * this config, with tracing if telemetry is enabled. The system ID of the Schematron resource is
+   * the static base URI of the XSLT.
    *
    * @param aXsltDoc
    *        The XSLT to compile. May not be <code>null</code>.
@@ -349,7 +351,10 @@ public final class SchematronPureXsltConfig implements ISchematronCompilation <I
                                                      : new LoggingTransformErrorListener (Locale.US));
       if (m_aURIResolver != null)
         aTF.setURIResolver (m_aURIResolver);
-      return aTF.newTemplates (new DOMSource (aXsltDoc));
+      // The system ID of the Schematron is the static base URI of the generated XSLT, so that
+      // relative URIs (e.g. in "document()") resolve relative to the Schematron (#208)
+      final String sSystemID = SchematronXSLTBaseURL.findSystemID (m_aResource);
+      return aTF.newTemplates (new DOMSource (aXsltDoc, sSystemID));
     }
     catch (final TransformerConfigurationException ex)
     {

@@ -28,6 +28,7 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.URIResolver;
 import javax.xml.transform.dom.DOMResult;
+import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamSource;
 
 import org.jspecify.annotations.NonNull;
@@ -48,6 +49,7 @@ import com.helger.io.resource.IReadableResource;
 import com.helger.schematron.SchematronDebug;
 import com.helger.schematron.SchematronInterruptedException;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
+import com.helger.schematron.api.xslt.SchematronXSLTBaseURL;
 import com.helger.schematron.api.xslt.SerializedXSLTDocument;
 import com.helger.schematron.api.xslt.TransformerFactoryLocks;
 import com.helger.schematron.api.xslt.XsltStylesheetVersionHelper;
@@ -263,8 +265,11 @@ public class SchematronProviderXSLTFromSchXslt2 implements ISchematronXSLTBasedP
         if (aTFCustomizer != null)
           aTFCustomizer.accept (aTF);
 
+        // The system ID of the Schematron is the static base URI of the created XSLT, so that relative
+        // URIs (e.g. in "document()") resolve relative to the Schematron (#208)
+        final String sSystemID = SchematronXSLTBaseURL.findSystemID (aSchematronResource);
         m_aSchematronXSLTTemplates = XMLTransformerFactory.newTemplates (aTF,
-                                                                         TransformSourceFactory.create (aSchematronXSLTDoc));
+                                                                         new DOMSource (aSchematronXSLTDoc, sSystemID));
       }
       finally
       {

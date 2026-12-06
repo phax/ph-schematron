@@ -49,6 +49,12 @@ phoxtrot: `XdmSource`). Only a plain `DOMSource` passed to the `Source` methods 
 and the pure XPath engine with a custom validation handler without `copyDomToSaxonTree` keep the DOM.
 `SchematronResourceXSLTProcessorTreeTest` and `SchematronResourcePureXsltProcessorTreeTest` check this on both processors.
 
+Static base URI (#208): every provider that creates an XSLT (`isosch`, both `schxslt` packages, `schxslt2`, `pure-xslt`)
+compiles it as `DOMSource` with the system ID `SchematronXSLTBaseURL.findSystemID` (URL of the Schematron, `null` for
+in-memory resources). Without it, a relative `document()` fails on phoxtrot (XTDE1162) and works on Saxon only through
+its URI resolver fallback. `SchematronAllEnginesDocumentRelativeTest` (it, sample `external/document-relative/` of
+`testfiles`) checks it on both processors.
+
 Current date and time (since 11.1.0, phive#44): the XSLT based resources and `SchematronResourcePureXslt` take an
 optional `java.time.Clock` (builder `clock`). `SchematronXSLTValidator` reads it once per validation and applies it to
 the new transformer via `ISchematronXsltProcessor.setCurrentDateTime` (Saxon allows it only once per controller); its

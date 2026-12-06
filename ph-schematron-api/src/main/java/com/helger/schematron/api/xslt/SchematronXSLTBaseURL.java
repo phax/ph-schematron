@@ -58,4 +58,24 @@ public final class SchematronXSLTBaseURL
     final URL aBaseURL = aResource.getAsURL ();
     return aBaseURL != null ? aBaseURL.toExternalForm () : null;
   }
+
+  /**
+   * Get the system ID to compile an XSLT created from the given Schematron resource with. It is
+   * the static base URI of the XSLT, so that relative URIs in it (e.g. in <code>document()</code>)
+   * resolve relative to the Schematron.
+   *
+   * @param aResource
+   *        The Schematron resource. May not be <code>null</code>.
+   * @return The absolute URL of the resource as string or <code>null</code> if the resource has
+   *         no URL (e.g. an in-memory resource).
+   * @since 11.2.1
+   */
+  @Nullable
+  public static String findSystemID (@NonNull final IReadableResource aResource)
+  {
+    if (aResource instanceof final FileSystemResource aFSR)
+      return FileHelper.getAsURLString (aFSR.getAsFile ());
+    final URL aURL = aResource.getAsURL ();
+    return aURL != null ? aURL.toExternalForm () : null;
+  }
 }
