@@ -388,7 +388,9 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
 
   /**
    * Lazily generate the XSLT stylesheet from the parsed schema and compile it with the XSLT
-   * processor.
+   * processor. Public since 11.2.2, so that tools can access the generated XSLT document
+   * ({@link ISchematronXSLTBasedProvider#getXSLTDocument()}) and create transformers of it, as
+   * with the other XSLT based engines.
    *
    * @return The XSLT provider with the compiled XSLT. Never <code>null</code>.
    * @throws Exception
@@ -396,7 +398,7 @@ public class SchematronResourcePureXslt extends AbstractSchematronResource
    * @since 11.1.0
    */
   @NonNull
-  protected final ISchematronXSLTBasedProvider getOrCompileXSLTProvider () throws Exception
+  public final ISchematronXSLTBasedProvider getOrCompileXSLTProvider () throws Exception
   {
     if (m_aXSLTProvider != null)
       return m_aXSLTProvider;

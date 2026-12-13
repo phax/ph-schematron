@@ -19,6 +19,7 @@ package com.helger.schematron.purexslt;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -35,6 +36,8 @@ import com.helger.collection.commons.CommonsArrayList;
 import com.helger.collection.commons.ICommonsList;
 import com.helger.io.resource.FileSystemResource;
 import com.helger.schematron.EXsltVersion;
+import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
+import com.helger.schematron.purexslt.xslt.PureXsltStylesheetGenerator;
 import com.helger.schematron.svrl.SVRLMarshaller;
 import com.helger.schematron.svrl.jaxb.ActivePattern;
 import com.helger.schematron.svrl.jaxb.DiagnosticReference;
@@ -107,6 +110,21 @@ public final class SchematronResourcePureXsltTest
     assertNotNull (aSVRL);
     LOGGER.info ("SVRL (invalid):\n" + new SVRLMarshaller ().getAsString (aSVRL));
     assertEquals ("expected exactly one failed-assert for the invalid input", 1, _countFailedAsserts (aSVRL));
+  }
+
+  @Test
+  public void testGeneratedXsltAccessible () throws Exception
+  {
+    // The provider is public, so that tools can read the generated XSLT and create transformers
+    final File aSch = new File ("src/test/resources/external/issues/valid-simple/schematron.sch");
+    final SchematronResourcePureXslt aRes = SchematronResourcePureXslt.builderFromFile (aSch).build ();
+    final ISchematronXSLTBasedProvider aProvider = aRes.getOrCompileXSLTProvider ();
+    assertNotNull (aProvider);
+    assertSame (aProvider, aRes.getOrCompileXSLTProvider ());
+    final Document aXslt = aProvider.getXSLTDocument ();
+    assertNotNull (aXslt);
+    assertEquals (PureXsltStylesheetGenerator.XSLT_NS, aXslt.getDocumentElement ().getNamespaceURI ());
+    assertNotNull (aProvider.getXSLTTransformer ());
   }
 
   @Test

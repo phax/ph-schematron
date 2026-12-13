@@ -353,6 +353,41 @@ public final class PureXsltStylesheetGenerator
     }
   }
 
+  /**
+   * Register the names of lets that become global variables, and fail on a name that is already
+   * defined: ISO/IEC 19757-3 (5.4.7, 7.2) allows one definition only in scope, and all these lets
+   * share the global scope of the generated XSLT.
+   *
+   * @param aLets
+   *        The lets to register. May not be <code>null</code>.
+   * @param sOwner
+   *        The description of the element that declares them, for the error message. May not be
+   *        <code>null</code>.
+   * @param aNames
+   *        The names registered so far with their owner. Modified. May not be <code>null</code>.
+   * @throws IllegalArgumentException
+   *         If a name is defined twice
+   */
+  private static void _registerGlobalLetNames (@NonNull final ICommonsList <PSLet> aLets,
+                                               @NonNull final String sOwner,
+                                               @NonNull final ICommonsMap <String, String> aNames)
+  {
+    for (final PSLet aLet : aLets)
+      if (StringHelper.isNotEmpty (aLet.getName ()))
+      {
+        final String sPrevOwner = aNames.get (aLet.getName ());
+        if (sPrevOwner != null)
+          throw new IllegalArgumentException ("The variable '" +
+                                              aLet.getName () +
+                                              "' is defined in " +
+                                              sPrevOwner +
+                                              " and in " +
+                                              sOwner +
+                                              "; pattern lets are global variables of the generated XSLT, so their names must be unique");
+        aNames.put (aLet.getName (), sOwner);
+      }
+  }
+
   @NonNull
   private static String _getModeName (final int nPatternIdx)
   {
@@ -764,7 +799,6 @@ public final class PureXsltStylesheetGenerator
   }
 
   private static void _appendRuleTemplate (@NonNull final Element aStylesheet,
-                                           @NonNull final ICommonsList <PSLet> aPatternLets,
                                            @NonNull final PSRule aRule,
                                            @NonNull final String sMode,
                                            final int nPriority,
@@ -777,10 +811,8 @@ public final class PureXsltStylesheetGenerator
     aTemplate.setAttribute ("priority", Integer.toString (nPriority));
     aTemplate.setAttribute ("mode", sMode);
 
-    // Pattern- and rule-level <sch:let> become <xsl:variable> at the top of the rule template.
-    // Pattern lets are duplicated across every rule template in the pattern (rather than factored
-    // out) because they must be in scope inside whichever rule context fires.
-    _appendLetsAsXsltVariables (aTemplate, aPatternLets);
+    // Rule-level <sch:let> become <xsl:variable> at the top of the rule template, evaluated in the
+    // context of the rule. Pattern lets are global variables (see generate).
     _appendLetsAsXsltVariables (aTemplate, aRule.getAllLets ());
 
     // <svrl:fired-rule context="..."/>
@@ -812,8 +844,6 @@ public final class PureXsltStylesheetGenerator
   {
     final String sMode = _getModeName (nPatternIdx);
     final ICommonsList <PSRule> aRules = aPattern.getAllRules ();
-    // Determined once, as they are emitted for every rule of the pattern
-    final ICommonsList <PSLet> aPatternLets = aPattern.getAllLets ();
     int nRuleIdx = 0;
     for (final PSRule aRule : aRules)
     {
@@ -830,7 +860,6 @@ public final class PureXsltStylesheetGenerator
         continue;
       }
       _appendRuleTemplate (aStylesheet,
-                           aPatternLets,
                            aRule,
                            sMode,
                            aRules.size () - nRuleIdx,
@@ -1073,6 +1102,9 @@ public final class PureXsltStylesheetGenerator
    *        {@link com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor#isAllLocationFunctionsAvailable()}).
    *        Use <code>false</code> for a portable stylesheet.
    * @return An in-memory XSLT stylesheet document. Never <code>null</code>.
+   * @throws IllegalArgumentException
+   *         If a schema, phase or pattern let of the active patterns has the name of another one:
+   *         all of them become global variables
    * @since 11.2.0
    */
   @NonNull
@@ -1136,6 +1168,8 @@ public final class PureXsltStylesheetGenerator
     _appendForeignElements (aStylesheet, aSchema.getAllForeignElements ());
 
     // Schema-level <sch:let> become global <xsl:variable>s. Visible in all rule templates.
+    final ICommonsMap <String, String> aGlobalLetNames = new CommonsHashMap <> ();
+    _registerGlobalLetNames (aSchema.getAllLets (), "the schema", aGlobalLetNames);
     _appendLetsAsXsltVariables (aStylesheet, aSchema.getAllLets ());
 
     // Phase-level <sch:let>: if a specific phase was selected, its lets are additionally global.
@@ -1143,7 +1177,25 @@ public final class PureXsltStylesheetGenerator
     {
       final PSPhase aPhase = aSchema.getPhaseOfID (sResolvedPhase);
       if (aPhase != null)
+      {
+        _registerGlobalLetNames (aPhase.getAllLets (), "phase '" + sResolvedPhase + "'", aGlobalLetNames);
         _appendLetsAsXsltVariables (aStylesheet, aPhase.getAllLets ());
+      }
+    }
+
+    // Pattern-level <sch:let> of the active patterns become global <xsl:variable>s as well: ISO/IEC
+    // 19757-3 (5.4.7) calculates them with the context of the instance document root, and they
+    // must be in scope in the rule contexts (match patterns) of their pattern, where local
+    // variables of a template are not visible. As with the ISO skeleton and SchXslt they are then
+    // also visible in other patterns, which real-world Schematrons (e.g. XRechnung) rely on.
+    int nLetPatternIdx = 0;
+    for (final PSPattern aPattern : aActivePatterns)
+    {
+      nLetPatternIdx++;
+      final String sOwner = StringHelper.isNotEmpty (aPattern.getID ()) ? "pattern '" + aPattern.getID () + "'"
+                                                                          : "pattern #" + nLetPatternIdx;
+      _registerGlobalLetNames (aPattern.getAllLets (), sOwner, aGlobalLetNames);
+      _appendLetsAsXsltVariables (aStylesheet, aPattern.getAllLets ());
     }
 
     // Root template: emit <svrl:schematron-output> and walk patterns
