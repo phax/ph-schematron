@@ -17,8 +17,12 @@
 package com.helger.schematron.sch;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import javax.xml.transform.TransformerException;
 
 import org.junit.Test;
 
@@ -98,5 +102,29 @@ public final class SchematronProviderXSLTFromSCHTest
     assertEquals (1, aFailedAsserts.size ());
     assertEquals ("v0001 = 1", aFailedAsserts.get (0).getTest ());
     assertEquals ("v0001 root", aFailedAsserts.get (0).getText ());
+  }
+
+  @Test
+  public void testUnsupportedQueryBinding () throws Exception
+  {
+    final String sSCH = "<sch:schema xmlns:sch='http://purl.oclc.org/dsdl/schematron' queryBinding='xslt3'>" +
+                        "<sch:pattern><sch:rule context='/'><sch:assert test='true()'>x</sch:assert></sch:rule></sch:pattern>" +
+                        "</sch:schema>";
+    try
+    {
+      SchematronProviderXSLTFromSCH.createSchematronXSLT (SchematronSCHConfig.builder (ReadableResourceString.utf8 (sSCH))
+                                                                             .build ());
+      fail ();
+    }
+    catch (final TransformerException ex)
+    {
+      assertTrue (ex.getMessage (), ex.getMessage ().contains ("query binding 'xslt3'"));
+      assertTrue (ex.getMessage (), ex.getMessage ().contains ("'schxslt2'"));
+    }
+
+    final SchematronResourceSCH aSCH = SchematronResourceSCH.builder (ReadableResourceString.utf8 (sSCH))
+                                                            .useCache (false)
+                                                            .build ();
+    assertFalse (aSCH.isValidSchematron ());
   }
 }

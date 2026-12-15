@@ -38,6 +38,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 import com.helger.annotation.concurrent.NotThreadSafe;
 import com.helger.base.concurrent.SimpleLock;
@@ -45,12 +46,15 @@ import com.helger.base.enforce.ValueEnforcer;
 import com.helger.base.string.StringHelper;
 import com.helger.base.timing.StopWatch;
 import com.helger.collection.commons.CommonsConcurrentHashMap;
+import com.helger.collection.commons.CommonsHashSet;
 import com.helger.collection.commons.ICommonsMap;
 import com.helger.collection.commons.ICommonsOrderedMap;
+import com.helger.collection.commons.ICommonsSet;
 import com.helger.io.file.FilenameHelper;
 import com.helger.io.file.SimpleFileIO;
 import com.helger.io.resource.ClassPathResource;
 import com.helger.io.resource.IReadableResource;
+import com.helger.schematron.CSchematron;
 import com.helger.schematron.SchematronDebug;
 import com.helger.schematron.SchematronInterruptedException;
 import com.helger.schematron.api.xslt.ISchematronXSLTBasedProvider;
@@ -97,6 +101,17 @@ public class SchematronProviderXSLTFromSCH implements ISchematronXSLTBasedProvid
    * The class path to third and last XSLT to be applied.
    */
   public static final String XSLT2_STEP3 = SCHEMATRON_DIRECTORY_XSLT2 + "iso_svrl_for_xslt2.xsl";
+
+  // The query bindings the ISO Schematron skeleton (iso_schematron_skeleton_for_saxon.xsl) has a
+  // template for - every other one terminates the transformation
+  private static final ICommonsSet <String> SUPPORTED_QUERY_BINDINGS = new CommonsHashSet <> ("xslt",
+                                                                                               "xslt1",
+                                                                                               "XSLT",
+                                                                                               "XSLT1",
+                                                                                               "xpath",
+                                                                                               "exslt",
+                                                                                               "xslt2",
+                                                                                               "xpath2");
 
   // The compiled conversion steps per XSLT processor ID
   private static final ICommonsMap <String, Templates> STEP1_TEMPLATES = new CommonsConcurrentHashMap <> ();
@@ -211,6 +226,44 @@ public class SchematronProviderXSLTFromSCH implements ISchematronXSLTBasedProvid
     }
   }
 
+  /**
+   * Check that the ISO Schematron skeleton supports the query binding of the Schematron, so that an
+   * unsupported one gets a clear error message instead of the termination of the last XSLT step.
+   *
+   * @param aSchematronDoc
+   *        The Schematron after including and expanding. May not be <code>null</code>.
+   * @param sSchematronDisplayName
+   *        The name of the Schematron for the error message. May not be <code>null</code>.
+   * @throws TransformerException
+   *         If the query binding is not supported
+   */
+  private static void _checkQueryBinding (@NonNull final Document aSchematronDoc,
+                                          @NonNull final String sSchematronDisplayName) throws TransformerException
+  {
+    final Element eRoot = aSchematronDoc.getDocumentElement ();
+    if (eRoot == null ||
+        !CSchematron.NAMESPACE_SCHEMATRON.equals (eRoot.getNamespaceURI ()) ||
+        !"schema".equals (eRoot.getLocalName ()) ||
+        !eRoot.hasAttribute ("queryBinding"))
+    {
+      // No query binding is the same as "xslt"; anything else is left to the skeleton
+      return;
+    }
+
+    final String sQueryBinding = eRoot.getAttribute ("queryBinding");
+    if (SUPPORTED_QUERY_BINDINGS.contains (sQueryBinding))
+      return;
+
+    String sErrorMsg = "The ISO Schematron engine does not support the query binding '" +
+                       sQueryBinding +
+                       "' of the Schematron '" +
+                       sSchematronDisplayName +
+                       "'. Supported query bindings are 'xslt', 'xslt1', 'XSLT', 'XSLT1', 'xpath', 'exslt', 'xslt2' and 'xpath2'.";
+    if ("xslt3".equals (sQueryBinding))
+      sErrorMsg += " The ISO Schematron XSLTs are from 2010 and predate XSLT 3.0. Please use the SchXslt2 engine instead (engine ID 'schxslt2', class 'SchematronResourceSchXslt2' of the artifact 'ph-schematron-schxslt2').";
+    throw new TransformerException (sErrorMsg);
+  }
+
   @NonNull
   public static Document createSchematronXSLT (@NonNull final SchematronSCHConfig aConfig) throws TransformerException
   {
@@ -294,6 +347,9 @@ public class SchematronProviderXSLTFromSCH implements ISchematronXSLTBasedProvid
       if (Thread.interrupted ())
         throw new SchematronInterruptedException ("after XSLT step 2");
     }
+
+    // An unsupported query binding would only be detected by step 3
+    _checkQueryBinding (aResult2Doc, aSchematronResource.getResourceID ());
 
     // perform step 3 (ResultStep2 -> ResultStep3XSL)
     final Document aResult3Doc = XMLFactory.newDocument ();
