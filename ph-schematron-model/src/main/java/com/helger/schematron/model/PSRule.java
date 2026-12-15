@@ -106,11 +106,12 @@ public class PSRule implements
       return false;
     }
     // At least one assert, report or extends must be present
-    if (m_aContent.isEmpty ())
-    {
-      aErrorHandler.error (this, "<rule> has no content");
-      return false;
-    }
+    if (false)
+      if (m_aContent.isEmpty ())
+      {
+        aErrorHandler.error (this, "<rule> has no content");
+        return false;
+      }
     for (final Object aContent : m_aContent)
       if (aContent instanceof final IPSElement aElement)
         if (!aElement.isValid (aErrorHandler))
@@ -129,9 +130,13 @@ public class PSRule implements
     // Non-abstract rules need a context
     if (!m_bAbstract && StringHelper.isEmpty (m_sContext))
       aErrorHandler.error (this, "<rule> must have a 'context'");
-    // At least one assert, report or extends must be present
-    if (m_aContent.isEmpty ())
-      aErrorHandler.error (this, "<rule> has no content");
+    // Empty rules are okay, so that it gets visited in XML
+    if (false)
+    {
+      // At least one assert, report or extends must be present
+      if (m_aContent.isEmpty ())
+        aErrorHandler.error (this, "<rule> has no content");
+    }
     for (final Object aContent : m_aContent)
       if (aContent instanceof final IPSElement aElement)
         aElement.validateCompletely (aErrorHandler);
