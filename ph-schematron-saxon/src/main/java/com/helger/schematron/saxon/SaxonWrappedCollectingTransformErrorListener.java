@@ -34,6 +34,10 @@ import net.sf.saxon.trans.XPathException;
  * {@link com.helger.xml.transform.TransformError}, if Saxon provides one. Otherwise the default
  * error ID of ph-commons is used (e.g.
  * {@link com.helger.xml.transform.TransformError#ERROR_ID_TRANSFORMATION_WARNING}).
+ * <p>
+ * Only use this listener together with the {@link SaxonXsltProcessor}. For other XSLT processors
+ * (e.g. phoxtrot) use the generic {@link WrappedCollectingTransformErrorListener}.
+ * </p>
  *
  * @author Philip Helger
  * @since 11.2.3
